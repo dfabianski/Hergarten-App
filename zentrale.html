@@ -151,6 +151,8 @@ label.f { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var
 .idea-reply select, .idea-reply input { min-height: 44px; padding: 8px 12px; border: 1px solid #ccd5dc; border-radius: 10px; background: #fff; font-size: 15px; }
 .idea-reply input { flex: 1 1 260px; }
 .side .me button + button { margin-left: 2px; }
+.me-link { display: inline-block; margin-top: 8px; color: #fff; opacity: .8; font-size: 14px; }
+.me-link:hover { opacity: 1; }
 @media print {
   .side, .noprint, .back, #bf, [data-filter], .tool { display: none !important; }
   .app { display: block; background: none; } main { padding: 0; max-width: none; }
@@ -255,7 +257,10 @@ function renderLogin(msg = "") {
     } catch (err) { renderLogin("Keine Verbindung zum Server. Bitte später nochmal versuchen."); }
   };
 }
-function logout() { sessionStorage.removeItem("hg_admin"); session = null; D = null; renderLogin(); }
+function logout() {
+  ["hg_admin", "hg_session"].forEach(k => sessionStorage.removeItem(k)); localStorage.removeItem("hg_session"); localStorage.removeItem("hg_cache");
+  session = null; D = null; renderLogin();
+}
 
 async function load() {
   if (!D) app.innerHTML = `<div class="loading">Wird geladen …</div>`;
@@ -368,7 +373,7 @@ function render() {
     <aside class="side">
       <div class="brand">${logo}<div><b>Zentrale</b><span>Hergarten Gruppe</span></div></div>
       ${navs.map(([id, ic, label, n]) => `<button class="nav" data-go="${id}" ${cur === id ? 'aria-current="page"' : ""}>${icon(ic)}<span>${label}</span>${n ? `<span class="n" title="Offene Unterschriften">${n}</span>` : ""}</button>`).join("")}
-      <div class="me"><b>${esc(session.name)}</b>${esc(session.userId)}<br><button data-act="logout">Abmelden</button> · <button data-go="einstellungen">Einstellungen</button></div>
+      <div class="me"><b>${esc(session.name)}</b>${esc(session.userId)}<br><button data-act="logout">Abmelden</button> · <button data-go="einstellungen">Einstellungen</button><br><a class="me-link" href="index.html#fahrer">Fahrer-Ansicht ansehen</a></div>
     </aside>
     <main id="main"></main></div>`;
   const m = document.getElementById("main");

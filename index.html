@@ -195,6 +195,12 @@ const PDFLIB = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.mi
 const app = document.getElementById("app");
 const store = k => { try { return JSON.parse(localStorage.getItem(k) || sessionStorage.getItem(k) || "null"); } catch (e) { return null; } };
 let session = store("hg_session");       // {user, own}
+// Admins landen in der Zentrale. "#fahrer" = Admin schaut sich bewusst die Fahrer-Ansicht an.
+const fahrerAnsicht = location.hash === "#fahrer";
+function zurZentrale(user) {
+  sessionStorage.setItem("hg_admin", JSON.stringify(user));
+  location.replace("zentrale.html");
+}
 let data = { news: [], belehrungen: [], meldungen: [] };
 let tab = "heute";
 let view = null;                          // Detailansicht über dem Tab: {type, id}
@@ -276,6 +282,7 @@ function renderLogin(msg = "") {
     try {
       const res = await api({ action: "login", userId: uid, pin });
       if (!res.success) return renderLogin(res.message);
+      if (res.user.rolle === "Admin" && !fahrerAnsicht) return zurZentrale(res.user);
       session = { user: res.user, own: f.own.checked };
       (session.own ? localStorage : sessionStorage).setItem("hg_session", JSON.stringify(session));
       tab = "heute"; view = null; loaded = false;
@@ -288,7 +295,7 @@ function renderLogin(msg = "") {
 }
 
 function logout() {
-  try { localStorage.removeItem("hg_session"); sessionStorage.removeItem("hg_session"); localStorage.removeItem("hg_cache"); } catch (e) {}
+  try { localStorage.removeItem("hg_session"); sessionStorage.removeItem("hg_session"); sessionStorage.removeItem("hg_admin"); localStorage.removeItem("hg_cache"); } catch (e) {}
   offlineSince = "";
   session = null; data = { news: [], belehrungen: [], meldungen: [] };
   renderLogin();
@@ -459,6 +466,7 @@ function viewProfil() {
       <div class="kv"><span>Sprache</span><b>Wie auf diesem Gerät</b></div>
     </div>
     <p class="foot">Stimmt etwas nicht? Melde dich bei der Disposition.</p>
+    ${u.rolle === "Admin" ? `<button class="btn" data-act="zentrale">Zur Zentrale</button>` : ""}
     <button class="btn red" data-act="logout">Abmelden</button>
     <p style="text-align:center;margin:40px 0 0"><button class="fine" data-act="privacy">Datenschutz</button></p>`;
 }
@@ -671,6 +679,7 @@ app.addEventListener("click", async e => {
   if (act === "back" || act === "home") { if (act === "home") tab = offeneBelehrungen().length ? "unterschreiben" : "heute"; view = null; doc = null; return render(); }
   if (act === "logout") return logout();
   if (act === "privacy") { view = { type: "privacy" }; return render(); }
+  if (act === "zentrale") return zurZentrale(session.user);
   if (act === "sign" && doc) return openSignSheet();
   if (act === "nofoto") { draft.foto = null; return render(); }
   if (act === "read") {
@@ -734,7 +743,12 @@ document.documentElement.lang = LANG;
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-if (session?.user?.token) start(); else renderLogin();
+if (!session && fahrerAnsicht) {   // aus der Zentrale gewechselt: deren Anmeldung übernehmen
+  const admin = store("hg_admin");
+  if (admin?.token) { session = { user: admin, own: false }; sessionStorage.setItem("hg_session", JSON.stringify(session)); }
+}
+if (session?.user?.rolle === "Admin" && !fahrerAnsicht) zurZentrale(session.user);
+else if (session?.user?.token) start(); else renderLogin();
 }
 </script>
 </body>
