@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d4d84">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hergarten">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Hergarten Mitarbeiter-Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef1f4; --card: #fff; --ink: #14202b; --ink2: #5f6b76; --line: #dde3e8; --fill: #e6ebef;
+  --blue: #0d4d84; --blue-dk: #093a64; --red: #d7263d; --red-bg: #fdecee; --amber: #9a5b00; --amber-bg: #fff3dc; --green: #1f8a4c; --green-bg: #e7f5ec;
+  --r: 14px;
+  font-family: Barlow, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-size: 17px; line-height: 1.35; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: #aebfda; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Gerüst */
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.top { background: var(--blue); color: #fff; padding-top: env(safe-area-inset-top); }
+.top .bar { display: flex; align-items: center; gap: 10px; height: 56px; }
+.mark { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+.mark svg { width: 100%; height: 100%; }
+.who { flex: 1; line-height: 1.15; }
+.who b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who span { font-size: 13px; opacity: .8; }
+.textbtn { background: none; border: 0; color: var(--blue); font-size: 17px; font-weight: 600; padding: 10px 6px; min-height: 44px; }
+.top .textbtn { color: #fff; }
+.back { display: inline-flex; align-items: center; gap: 2px; margin-left: -8px; }
+.back svg { font-size: 22px; }
+.hello { padding: 6px 0 22px; }
+.hello small { font-size: 15px; opacity: .85; }
+.hello h1 { margin: 2px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+h1 { font-size: 28px; line-height: 1.1; font-weight: 700; margin: 22px 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--ink2); font-size: 16px; margin: 0 0 6px; }
+h2 { font-size: 19px; font-weight: 700; margin: 26px 0 10px; }
+.foot { color: var(--ink2); font-size: 14px; margin: 8px 4px 0; }
+
+/* Kacheln */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+@media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-height: 132px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; box-shadow: 0 1px 2px rgba(20,32,43,.05); transition: transform .12s ease-out; }
+.tile:active { transform: scale(.97); }
+.tile svg { font-size: 30px; color: var(--blue); }
+.tile b { margin-top: auto; font-size: 19px; font-weight: 700; }
+.tile span { font-size: 15px; color: var(--ink2); }
+.tile .must { color: var(--red); font-weight: 600; }
+.tile .ok { color: var(--green); font-weight: 600; }
+.tile.hot { background: var(--red); border-color: var(--red); color: #fff; }
+.tile.hot svg, .tile.hot span { color: #fff; }
+
+/* Karten */
+.list { display: grid; gap: 10px; }
+.row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); text-align: left; box-shadow: 0 1px 2px rgba(20,32,43,.04); }
+button.row:active { background: var(--fill); }
+.ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; flex: none; background: #e4eaf3; color: var(--blue); }
+.ic.red { background: var(--red-bg); color: var(--red); } .ic.amber { background: var(--amber-bg); color: var(--amber); } .ic.green { background: var(--green-bg); color: var(--green); } .ic.gray { background: var(--fill); color: var(--ink2); }
+.txt { flex: 1; }
+.txt b { display: block; font-weight: 600; font-size: 17px; }
+.txt > span { display: block; color: var(--ink2); font-size: 15px; margin-top: 2px; }
+.txt .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.chev { color: #9aa5ae; font-size: 20px; }
+.chip { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #e4eaf3; color: var(--blue); white-space: nowrap; }
+.chip.red { background: var(--red-bg); color: var(--red); }
+.chip.green { background: var(--green-bg); color: var(--green); }
+.chip.amber { background: var(--amber-bg); color: var(--amber); }
+.note.warn { background: var(--amber-bg); color: var(--amber); margin: 16px 0 0; }
+.answer { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--blue-bg, #e4eaf3); color: var(--ink); font-size: 15px; white-space: pre-line; }
+.answer b { display: block; font-size: 13px; color: var(--blue); margin-bottom: 2px; }
+.fine { background: none; border: 0; color: #8a959e; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
+.empty { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: var(--r); background: var(--card); border: 1px dashed #c9d2d9; color: var(--ink2); font-size: 16px; }
+
+/* Tab-Leiste */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 10px rgba(20,32,43,.05); }
+.tabs .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+.tab { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 7px; min-height: 64px; color: #7a8590; font-size: 13px; font-weight: 600; position: relative; }
+.tab svg { font-size: 26px; }
+.tab[aria-current="page"] { color: var(--blue); }
+.tab[aria-current="page"]::after { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue); }
+.badge { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; }
+
+/* Formulare */
+.box { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.field { display: block; padding: 12px 16px; }
+.field + .field { border-top: 1px solid var(--line); }
+.field span { display: block; font-size: 14px; font-weight: 600; color: var(--ink2); margin-bottom: 4px; }
+.field input, .field textarea { width: 100%; border: 0; background: none; padding: 4px 0; font-size: 18px; outline: none; resize: vertical; }
+.field textarea { min-height: 130px; }
+::placeholder { color: #9aa5ae; opacity: 1; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; border: 0; border-radius: var(--r); background: var(--blue); color: #fff; font-size: 18px; font-weight: 700; margin-top: 16px; }
+.btn:active { background: var(--blue-dk); }
+.btn.red { background: var(--red); }
+.btn:disabled { opacity: .5; cursor: wait; }
+.check { display: flex; gap: 12px; align-items: center; padding: 14px 16px; min-height: 56px; }
+.check input { width: 26px; height: 26px; accent-color: var(--blue); flex: none; }
+.note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r); font-size: 16px; margin-top: 12px; }
+.note.err { background: var(--red-bg); color: var(--red); }
+.note.ok { background: var(--green-bg); color: var(--green); }
+.note svg { font-size: 20px; margin-top: 1px; }
+.thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; }
+
+/* Login */
+.login { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+.login .head { background: var(--blue); color: #fff; padding: calc(40px + env(safe-area-inset-top)) 16px 64px; text-align: center; }
+.login .head .mark { width: 84px; height: 84px; margin: 0 auto 14px; }
+.login .head h1 { margin: 0; font-size: 28px; }
+.login .head p { margin: 4px 0 0; opacity: .85; }
+.login form { width: 100%; max-width: 440px; margin: -40px auto 0; padding: 0 16px 24px; }
+.login .field input { font-size: 22px; font-weight: 600; letter-spacing: .02em; }
+
+/* Lesen */
+article.read { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 18px; margin-top: 16px; }
+article.read h1 { font-size: 26px; margin: 10px 0 12px; }
+article.read .meta { color: var(--ink2); font-size: 15px; }
+article.read p { white-space: pre-line; margin: 0; font-size: 18px; line-height: 1.5; }
+
+/* Profil */
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.kv + .kv { border-top: 1px solid var(--line); }
+.kv span { color: var(--ink2); }
+.kv b { font-weight: 600; text-align: right; }
+
+/* Dokument & Unterschrift */
+.doc { margin-top: 16px; display: grid; gap: 12px; }
+.page { position: relative; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(20,32,43,.14); }
+.page canvas { display: block; width: 100%; height: auto; }
+.sigfield { position: absolute; border: 2px dashed var(--red); border-radius: 6px; background: rgba(215,38,61,.07); display: grid; place-items: center; color: var(--red); font-size: 14px; font-weight: 700; cursor: pointer; }
+.loading { display: grid; place-items: center; gap: 10px; padding: 48px 0; color: var(--ink2); font-size: 16px; }
+.spin { width: 28px; height: 28px; border: 3px solid var(--fill); border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: #fff; border-top: 1px solid var(--line); padding: 4px 0 calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -2px 10px rgba(20,32,43,.06); }
+.actionbar .btn { margin-top: 8px; }
+.sheet { position: fixed; inset: 0; z-index: 40; background: rgba(10,20,30,.45); display: flex; align-items: flex-end; justify-content: center; animation: fade .2s ease-out; }
+.sheet > div { width: 100%; max-width: 760px; background: var(--bg); border-radius: 18px 18px 0 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); animation: up .28s cubic-bezier(.2,.9,.3,1); }
+.sheet header { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+.sheet header b { font-size: 18px; }
+.pad { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--r); touch-action: none; }
+.pad canvas { display: block; width: 100%; height: 220px; }
+.pad .line { position: absolute; left: 20px; right: 20px; bottom: 48px; border-top: 1.5px solid #c3ccd3; pointer-events: none; }
+.pad .hint { position: absolute; left: 20px; bottom: 22px; color: #8a959e; font-size: 14px; pointer-events: none; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes up { from { transform: translateY(100%); } }
+.big-ok { text-align: center; padding: 48px 16px 8px; }
+.big-ok .ic { width: 76px; height: 76px; border-radius: 50%; font-size: 40px; margin: 0 auto 16px; background: var(--green); color: #fff; }
+.big-ok h1 { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 283.47 283.47"><path fill="#aebfda" d="M 125.73 210.41 L 119.67 255.44 C 117.62 255.05 115.57 254.61 113.55 254.10 L 113.55 210.41 Z M 125.73 210.41"/><path fill="#aebfda" d="M 234.37 76.80 L 169.37 76.80 L 169.37 147.35 L 113.55 147.35 L 113.55 76.80 L 48.58 76.80 L 94.19 45.75 L 129.04 45.75 L 129.14 111.46 L 154.17 111.46 L 154.26 45.75 L 189.00 45.75 Z M 234.37 76.80"/><path fill="#aebfda" d="M 169.37 210.41 L 169.37 254.10 C 167.42 254.59 165.46 255.02 163.48 255.40 L 157.42 210.41 Z M 169.37 210.41"/><path fill="#0d4d84" d="M 169.37 259.93 C 160.41 262.05 151.06 263.17 141.46 263.17 C 74.35 263.17 19.75 208.57 19.75 141.46 C 19.75 74.35 74.35 19.75 141.46 19.75 C 208.57 19.75 263.17 74.35 263.17 141.46 C 263.17 166.52 255.57 189.82 242.54 209.20 C 225.66 234.30 199.68 252.81 169.37 259.93 M 141.46 6.24 C 66.90 6.24 6.24 66.90 6.24 141.46 C 6.24 216.03 66.90 276.68 141.46 276.68 C 216.02 276.68 276.69 216.03 276.69 141.46 C 276.69 66.90 216.02 6.24 141.46 6.24"/><path fill="#0d4d84" d="M 239.35 80.21 L 239.35 203.73 C 224.14 227.57 200.44 245.51 172.55 253.26 L 172.55 207.22 L 110.37 207.22 L 110.37 253.26 C 82.48 245.51 58.79 227.57 43.57 203.73 L 43.57 80.21 L 110.37 80.21 L 110.37 150.54 L 172.55 150.54 L 172.55 80.21 Z M 239.35 80.21"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-4 0"/><path d="M8 9h5M8 13h5M8 17h3"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 17c1.5-2 2.5-2 3 0s1.5 2 3-.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="m10 13.5 4.5-4.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<script>
+{
+// FEST EINGEBUNDENE GOOGLE APPS SCRIPT WEB-APP URL
+const API_URL = "https://script.google.com/macros/s/AKfycbw0XgqootO2kixm6jFXHJQAi1PdeYy7RUbozR4ixQXJIgHFsWk517KOBGMQUSgB57Ib9w/exec";
+const IDLE_MS = 10 * 60 * 1000;   // geteiltes Tablet: nach 10 Min. ohne Bedienung abmelden
+const LANG = (navigator.language || "de").slice(0, 2).toLowerCase();
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const PDFLIB = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
+
+const app = document.getElementById("app");
+const store = k => { try { return JSON.parse(localStorage.getItem(k) || sessionStorage.getItem(k) || "null"); } catch (e) { return null; } };
+let session = store("hg_session");       // {user, own}
+let data = { news: [], belehrungen: [], meldungen: [] };
+let tab = "heute";
+let view = null;                          // Detailansicht über dem Tab: {type, id}
+let loaded = false, idleTimer = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (n, cls = "i") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+
+// ---------- Server ----------
+async function api(payload) {
+  const res = await fetch(API_URL, {
+    method: "POST", redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...payload, token: session?.user?.token })
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const out = await res.json();
+  if (out.auth === false && session) logout();
+  return out;
+}
+
+// ---------- Übersetzung in die Gerätesprache ----------
+let tr = {};
+try { tr = JSON.parse(localStorage.getItem("hg_tr_" + LANG) || "{}"); } catch (e) {}
+async function translateIn(root) {
+  if (LANG === "de" || !root) return;
+  const nodes = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (!n.nodeValue.trim() || n.parentElement.closest("script,style,[data-no-tr]")) continue;
+    if (n.__orig === undefined) n.__orig = n.nodeValue.trim();
+    nodes.push(n);
+  }
+  const phs = [...root.querySelectorAll("[placeholder]")];
+  phs.forEach(el => { if (el.dataset.ph === undefined) el.dataset.ph = el.placeholder; });
+  const missing = [...new Set([...nodes.map(n => n.__orig), ...phs.map(el => el.dataset.ph)])].filter(t => !(t in tr));
+  for (let i = 0; i < missing.length; i += 100) {
+    const chunk = missing.slice(i, i + 100);
+    try {
+      const res = await api({ action: "translate", lang: LANG, texts: chunk });
+      if (res.success) chunk.forEach((t, j) => tr[t] = res.translations[j]);
+    } catch (e) { return; }
+  }
+  try { localStorage.setItem("hg_tr_" + LANG, JSON.stringify(tr)); } catch (e) {}
+  nodes.forEach(n => { if (n.__orig in tr && n.isConnected) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tr[n.__orig]); });
+  phs.forEach(el => { if (el.dataset.ph in tr) el.placeholder = tr[el.dataset.ph]; });
+}
+const T = s => tr[s] || s;   // für Texte außerhalb des DOM (z. B. confirm)
+
+// ---------- Login / Sitzung ----------
+function renderLogin(msg = "") {
+  stopIdle();
+  app.innerHTML = `
+    <div class="login">
+      <div class="head"><div class="mark" role="img" aria-label="Hergarten"><svg><use href="#logo"/></svg></div><h1>Mitarbeiter-Portal</h1><p>Hergarten Gruppe</p></div>
+      <form id="loginForm" novalidate>
+        <div class="box">
+          <label class="field"><span>Personalnummer</span>
+            <input id="uid" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="HG1234" required></label>
+          <label class="field"><span>PIN</span>
+            <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••" required></label>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <label class="check"><input type="checkbox" id="own">
+            <span>Das ist mein eigenes Handy – angemeldet bleiben</span></label>
+        </div>
+        <p class="foot">Auf dem Firmen-Tablet nicht anhaken. Dann wirst du nach 10 Minuten automatisch abgemeldet.</p>
+        ${msg ? `<div class="note err" role="alert">${icon("alert")}<span>${esc(msg)}</span></div>` : ""}
+        <button class="btn" id="loginBtn">Anmelden</button>
+      </form>
+    </div>`;
+  const f = document.getElementById("loginForm");
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const uid = f.uid.value.trim(), pin = f.pin.value.trim();
+    if (!uid || !pin) return renderLogin("Bitte Personalnummer und PIN eingeben.");
+    const btn = document.getElementById("loginBtn");
+    btn.disabled = true; btn.textContent = T("Wird geprüft …");
+    try {
+      const res = await api({ action: "login", userId: uid, pin });
+      if (!res.success) return renderLogin(res.message);
+      session = { user: res.user, own: f.own.checked };
+      (session.own ? localStorage : sessionStorage).setItem("hg_session", JSON.stringify(session));
+      tab = "heute"; view = null; loaded = false;
+      start();
+    } catch (err) {
+      renderLogin("Keine Verbindung. Bitte Internet prüfen und nochmal versuchen.");
+    }
+  };
+  translateIn(app);
+}
+
+function logout() {
+  try { localStorage.removeItem("hg_session"); sessionStorage.removeItem("hg_session"); localStorage.removeItem("hg_cache"); } catch (e) {}
+  offlineSince = "";
+  session = null; data = { news: [], belehrungen: [], meldungen: [] };
+  renderLogin();
+}
+
+function stopIdle() { clearTimeout(idleTimer); idleTimer = null; }
+function bumpIdle() {
+  if (!session || session.own) return;
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(logout, IDLE_MS);
+}
+["pointerdown", "keydown", "scroll"].forEach(ev => addEventListener(ev, bumpIdle, { passive: true }));
+
+// Offline: letzten Stand anzeigen statt Fehlermeldung. Gespeichert nur für den angemeldeten Fahrer.
+let offlineSince = "";
+async function load() {
+  try {
+    const res = await api({ action: "driverData" });
+    if (res.success) {
+      data = res; loaded = true; offlineSince = "";
+      try { localStorage.setItem("hg_cache", JSON.stringify({ userId: session.user.userId, at: Date.now(), data: res })); } catch (e) {}
+      render();
+    }
+  } catch (e) {
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem("hg_cache") || "null"); } catch (err) {}
+    if (c && c.userId === session?.user?.userId) {
+      data = c.data; loaded = true;
+      offlineSince = new Date(c.at).toLocaleString(LANG, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+      render();
+    } else if (!loaded) { app.querySelector("main").innerHTML = `<div class="wrap"><div class="note err">${icon("alert")}<span>Keine Verbindung. Bitte später nochmal öffnen.</span></div></div>`; translateIn(app); }
+  }
+}
+addEventListener("online", () => { if (session && offlineSince) load(); });
+
+function start() { bumpIdle(); render(); load(); }
+
+// ---------- Ableitungen ----------
+const offeneBelehrungen = () => data.belehrungen.filter(b => !b.unterschrieben);
+const offeneInfos = () => data.news.filter(n => n.wichtig && !n.gelesen);
+const fmtFrist = f => f ? f.split("-").reverse().join(".") : "";
+const ueberfaellig = b => b.frist && !b.unterschrieben && b.frist < new Date().toLocaleDateString("sv");
+function belSub(b) {
+  if (ueberfaellig(b)) return `<span class="must">Überfällig – Frist war <span data-no-tr>${esc(fmtFrist(b.frist))}</span></span>`;
+  const bits = [b.abgelaufen ? "Jährliche Unterweisung – wieder fällig" : "Belehrung · bitte unterschreiben"];
+  if (b.frist) bits.push(`bis <span data-no-tr>${esc(fmtFrist(b.frist))}</span>`);
+  return bits.join(" · ");
+}
+
+// ---------- Rahmen ----------
+function shell(inner, { back = false, hello = "" } = {}) {
+  const u = session.user;
+  const badges = { unterschreiben: offeneBelehrungen().length, infos: offeneInfos().length };
+  const tabs = [["heute", "home", "Start"], ["infos", "news", "Infos"], ["unterschreiben", "sign", "Unterschreiben"], ["ideen", "bulb", "Ideen"]];
+  return `
+    <header class="top"><div class="wrap">
+      <div class="bar">${back
+        ? `<button class="textbtn back" data-act="back">${icon("back")}<span>Zurück</span></button><div class="who"></div>`
+        : `<div class="mark" role="img" aria-label="Hergarten"><svg><use href="#logo"/></svg></div><div class="who"><b data-no-tr>${esc(u.name)}</b><span data-no-tr>${esc(u.userId)} · ${esc(u.standort)}</span></div>`}
+      <button class="textbtn" data-act="logout">Abmelden</button></div>
+      ${hello}
+    </div></header>
+    <main><div class="wrap">${offlineSince ? `<div class="note warn" role="status">${icon("alert")}<span>Keine Verbindung – du siehst den Stand von <span data-no-tr>${esc(offlineSince)}</span>.</span></div>` : ""}${inner}</div></main>
+    ${back ? "" : `<nav class="tabs" aria-label="Bereiche"><div class="wrap">
+      ${tabs.map(([id, ic, label]) => `<button class="tab" data-tab="${id}" ${tab === id ? 'aria-current="page"' : ""}>
+        ${icon(ic)}<span>${label}</span>${badges[id] ? `<span class="badge" data-no-tr>${badges[id]}</span>` : ""}</button>`).join("")}
+    </div></nav>`}`;
+}
+
+const loadingRows = `<div class="loading"><div class="spin"></div><span>Wird geladen …</span></div>`;
+const dateLine = () => new Date().toLocaleDateString(LANG, { weekday: "long", day: "numeric", month: "long" });
+
+function newsRow(n) {
+  const must = n.wichtig && !n.gelesen;
+  return `<button class="row" data-news="${esc(n.id)}">
+    <span class="ic ${must ? "red" : n.wichtig ? "amber" : ""}">${icon(must ? "alert" : "news")}</span>
+    <span class="txt"><b>${esc(n.titel)}</b><span>${esc(n.kategorie)} · <span data-no-tr>${esc(n.datum)}</span></span></span>
+    ${must ? `<span class="chip red">Bestätigen</span>` : ""}${icon("chev", "i chev")}</button>`;
+}
+
+// ---------- Tabs ----------
+function viewHeute() {
+  if (!loaded) return loadingRows;
+  const ob = offeneBelehrungen().length, oi = offeneInfos().length;
+  const reminders = offeneBelehrungen().filter(b => b.erinnert);
+  const todo = [
+    ...offeneBelehrungen().map(b => `<button class="row" data-bel="${esc(b.id)}">
+      <span class="ic red">${icon("sign")}</span>
+      <span class="txt"><b>${esc(b.titel)}</b><span>${belSub(b)}</span></span>${icon("chev", "i chev")}</button>`),
+    ...offeneInfos().map(n => `<button class="row" data-news="${esc(n.id)}">
+      <span class="ic red">${icon("alert")}</span>
+      <span class="txt"><b>${esc(n.titel)}</b><span>Wichtige Info · bitte lesen und bestätigen</span></span>${icon("chev", "i chev")}</button>`)
+  ];
+  return `
+    <div class="tiles">
+      <button class="tile ${ob ? "hot" : ""}" data-tab="unterschreiben">${icon("sign")}<b>Unterschreiben</b>
+        <span class="${ob ? "" : "ok"}">${ob ? `<span data-no-tr>${ob}</span> offen` : "Alles erledigt"}</span></button>
+      <button class="tile" data-tab="infos">${icon("news")}<b>Infos</b>
+        <span class="${oi ? "must" : ""}">${oi ? `<span data-no-tr>${oi}</span> wichtig` : `<span data-no-tr>${data.news.length}</span> Mitteilungen`}</span></button>
+      <button class="tile" data-tab="ideen">${icon("bulb")}<b>Ideen</b><span>An den Service Desk</span></button>
+      <button class="tile" data-tab="profil">${icon("user")}<b>Mein Profil</b><span data-no-tr>${esc(session.user.userId)}</span></button>
+    </div>
+    ${reminders.length ? `<div class="note err" role="alert" style="margin-top:16px">${icon("alert")}<span>Erinnerung der Zentrale: Bitte unterschreibe <b>${reminders.map(b => esc(b.titel)).join(", ")}</b>.</span></div>` : ""}
+    ${todo.length ? `<h2>Zu erledigen</h2><div class="list">${todo.join("")}</div>` : ""}
+    <h2>Neueste Infos</h2>
+    <div class="list">${data.news.length ? data.news.slice(0, 3).map(newsRow).join("")
+      : `<div class="empty">Noch keine Infos von der Zentrale.</div>`}</div>`;
+}
+
+function viewInfos() {
+  if (!loaded) return `<h1>Infos</h1>${loadingRows}`;
+  const must = data.news.filter(n => n.wichtig && !n.gelesen), rest = data.news.filter(n => !(n.wichtig && !n.gelesen));
+  return `<h1>Infos</h1><p class="sub">Mitteilungen der Zentrale</p>
+    ${must.length ? `<h2>Bitte bestätigen</h2><div class="list">${must.map(newsRow).join("")}</div>` : ""}
+    <h2>${must.length ? "Alle anderen" : "Alle Infos"}</h2>
+    <div class="list">${rest.length ? rest.map(newsRow).join("") : `<div class="empty">Keine weiteren Infos.</div>`}</div>`;
+}
+
+function viewUnterschreiben() {
+  if (!loaded) return `<h1>Unterschreiben</h1>${loadingRows}`;
+  const open = offeneBelehrungen(), done = data.belehrungen.filter(b => b.unterschrieben);
+  return `<h1>Unterschreiben</h1><p class="sub">Belehrungen und Unterweisungen</p>
+    <h2>Offen</h2>
+    <div class="list">${open.length ? open.map(b => `<button class="row" data-bel="${esc(b.id)}">
+      <span class="ic red">${icon("sign")}</span>
+      <span class="txt"><b>${esc(b.titel)}</b><span>${belSub(b)}</span>${b.beschreibung ? `<span class="clamp">${esc(b.beschreibung)}</span>` : ""}</span>${icon("chev", "i chev")}</button>`).join("")
+      : `<div class="empty"><span class="ic green">${icon("check")}</span><span>Alle Belehrungen sind unterschrieben.</span></div>`}</div>
+    ${done.length ? `<h2>Unterschrieben</h2><div class="list">${done.map(b => `<div class="row">
+      <span class="ic green">${icon("check")}</span>
+      <span class="txt"><b>${esc(b.titel)}</b><span>Unterschrieben am <span data-no-tr>${esc(b.unterschrieben)}</span></span>${b.gueltigBis ? `<span>Gültig bis <span data-no-tr>${esc(b.gueltigBis)}</span>, dann wieder fällig</span>` : ""}</span></div>`).join("")}</div>` : ""}`;
+}
+
+let draft = { betreff: "", nachricht: "", foto: null, sent: false, error: "" };
+function viewIdeen() {
+  return `<h1>Ideen</h1><p class="sub">Verbesserungsvorschläge und Feedback – gehen direkt an den Service Desk.</p>
+    ${draft.sent ? `<div class="note ok" role="status">${icon("check")}<span>Danke! Deine Idee ist beim Service Desk angekommen.</span></div>` : ""}
+    <form id="meldForm" novalidate>
+      <h2>Neue Idee</h2>
+      <div class="box">
+        <label class="field"><span>Betreff</span><input name="betreff" maxlength="120" placeholder="z. B. Ladezeiten am Lager Leipzig" value="${esc(draft.betreff)}"></label>
+        <label class="field"><span>Deine Idee</span><textarea name="nachricht" placeholder="Was könnte besser laufen?">${esc(draft.nachricht)}</textarea></label>
+      </div>
+      <div class="list" style="margin-top:12px">
+        ${draft.foto
+          ? `<div class="row"><img class="thumb" src="data:image/jpeg;base64,${draft.foto}" alt="Angehängtes Foto"><span class="txt"><b>Foto angehängt</b></span>
+              <button type="button" class="textbtn" data-act="nofoto">Entfernen</button></div>`
+          : `<label class="row" style="cursor:pointer"><span class="ic">${icon("cam")}</span><span class="txt"><b>Foto hinzufügen</b><span>Optional</span></span>
+              <input type="file" accept="image/*" capture="environment" id="foto" hidden></label>`}
+      </div>
+      ${draft.error ? `<div class="note err" role="alert">${icon("alert")}<span>${esc(draft.error)}</span></div>` : ""}
+      <button class="btn" id="sendBtn">${icon("send")}<span>An Service Desk senden</span></button>
+    </form>
+    <h2>Meine Ideen</h2>
+    <div class="list">${data.meldungen.length ? data.meldungen.map(m => `<div class="row" style="align-items:flex-start">
+      <span class="txt"><b>${esc(m.betreff)}</b><span class="clamp">${esc(m.nachricht)}</span><span><span data-no-tr>${esc(m.datum)}</span>${m.foto ? " · Mit Foto" : ""}</span>
+        ${m.antwort ? `<span class="answer"><b>Antwort der Zentrale</b>${esc(m.antwort)}</span>` : ""}</span>
+      <span class="chip ${{ "Umgesetzt": "green", "Nicht umsetzbar": "gray", "Wird geprüft": "amber" }[m.status] || ""}">${esc(m.status === "Neu" ? "Angekommen" : m.status)}</span></div>`).join("")
+      : `<div class="empty">Du hast noch keine Idee geschickt.</div>`}</div>`;
+}
+
+function viewProfil() {
+  const u = session.user;
+  return `<h1>Mein Profil</h1>
+    <div class="box" style="margin-top:16px">
+      <div class="kv"><span>Name</span><b data-no-tr>${esc(u.name)}</b></div>
+      <div class="kv"><span>Personalnummer</span><b data-no-tr>${esc(u.userId)}</b></div>
+      <div class="kv"><span>Standort</span><b data-no-tr>${esc(u.standort)}</b></div>
+      <div class="kv"><span>Sprache</span><b>Wie auf diesem Gerät</b></div>
+    </div>
+    <p class="foot">Stimmt etwas nicht? Melde dich bei der Disposition.</p>
+    <button class="btn red" data-act="logout">Abmelden</button>
+    <p style="text-align:center;margin:40px 0 0"><button class="fine" data-act="privacy">Datenschutz</button></p>`;
+}
+
+function viewDatenschutz() {
+  return `<article class="read"><h1>Datenschutz</h1><p style="font-size:16px">${esc(data.datenschutz || "")}</p></article>`;
+}
+
+// ---------- Detail: Info lesen ----------
+function viewNews(id) {
+  const n = data.news.find(x => x.id === id);
+  if (!n) return `<p class="sub">Diese Info gibt es nicht mehr.</p>`;
+  const must = n.wichtig && !n.gelesen;
+  return `<article class="read">
+      <span class="chip ${n.wichtig ? "red" : ""}">${n.wichtig ? "Wichtig · " : ""}${esc(n.kategorie)}</span>
+      <h1>${esc(n.titel)}</h1>
+      <p>${esc(n.text)}</p>
+      <div class="meta" style="margin-top:18px"><span data-no-tr>${esc(n.datum)} · ${esc(n.autor)}</span></div>
+    </article>
+    ${must ? `<button class="btn" data-act="read" data-id="${esc(n.id)}">${icon("check")}<span>Gelesen und verstanden</span></button>
+      <p class="foot">Die Zentrale sieht, dass du diese Info bestätigt hast.</p>`
+      : n.wichtig ? `<div class="note ok">${icon("check")}<span>Bestätigt am <span data-no-tr>${esc(n.gelesen)}</span></span></div>` : ""}`;
+}
+
+// ---------- Detail: Belehrung unterschreiben ----------
+let doc = null;   // {id, titel, feld, bytes, sig}
+function viewBelehrung(id) {
+  const b = data.belehrungen.find(x => x.id === id);
+  if (!b) return `<p class="sub">Diese Belehrung gibt es nicht mehr.</p>`;
+  return `<h1 style="font-size:28px">${esc(b.titel)}</h1>
+    ${b.beschreibung ? `<p class="sub">${esc(b.beschreibung)}</p>` : ""}
+    <div class="doc" id="doc">${loadingRows}</div>
+    <div class="actionbar"><div class="wrap">
+      <button class="btn" id="signBtn" data-act="sign" disabled>${icon("sign")}<span>Jetzt unterschreiben</span></button>
+    </div></div>`;
+}
+
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const s = document.createElement("script");
+    s.src = src; s.onload = ok; s.onerror = () => fail(new Error("Script " + src));
+    document.head.appendChild(s);
+  });
+}
+const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+function bytesToB64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function openDoc(id) {
+  const box = document.getElementById("doc");
+  try {
+    // Worker als normales Script laden: pdf.js rechnet dann im Hauptthread (klappt überall, auch ohne Worker-Erlaubnis)
+    await loadScript(PDFJS + "pdf.worker.min.js");
+    await loadScript(PDFJS + "pdf.min.js");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+    const res = await api({ action: "getBelehrung", id });
+    if (!res.success) throw new Error(res.message);
+    if (!view || view.id !== id) return;   // inzwischen weg-navigiert
+    const bytes = b64ToBytes(res.pdf);
+    doc = { id, titel: res.titel, feld: res.feld, bytes, hash: res.hash || "", sig: null };
+    const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+    if (!doc.feld) doc.feld = { page: pdf.numPages - 1, x: .55, y: .82, w: .38, h: .09 };
+    box.innerHTML = "";
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const vp = page.getViewport({ scale: Math.min(2.5, (box.clientWidth * (devicePixelRatio || 1)) / page.getViewport({ scale: 1 }).width) });
+      const wrap = document.createElement("div"); wrap.className = "page";
+      const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+      wrap.appendChild(c); box.appendChild(wrap);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      if (p - 1 === doc.feld.page) {
+        const f = doc.feld, el = document.createElement("div");
+        el.className = "sigfield"; el.id = "sigfield"; el.dataset.act = "sign";
+        Object.assign(el.style, { left: f.x * 100 + "%", top: f.y * 100 + "%", width: f.w * 100 + "%", height: f.h * 100 + "%" });
+        el.textContent = T("Hier unterschreiben");
+        wrap.appendChild(el);
+      }
+    }
+    document.getElementById("signBtn").disabled = false;
+  } catch (err) {
+    console.error(err);
+    box.innerHTML = `<div class="note err">${icon("alert")}<span>Das Dokument konnte nicht geladen werden. Bitte später nochmal versuchen.</span></div>`;
+    translateIn(box);
+  }
+}
+
+function openSignSheet() {
+  document.getElementById("sigfield")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  sheet.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Unterschrift">
+    <header><button class="textbtn" data-x>Abbrechen</button><b>Unterschrift</b><button class="textbtn" data-clear>Löschen</button></header>
+    <div class="pad"><canvas></canvas><div class="line"></div><div class="hint">Mit dem Finger unterschreiben</div></div>
+    <div class="box" style="margin-top:12px"><label class="check"><input type="checkbox" data-ok>
+      <span>Ich habe die Belehrung gelesen und verstanden.</span></label></div>
+    <div data-err></div>
+    <button class="btn" data-done>Unterschrift abgeben</button></div>`;
+  document.body.appendChild(sheet);
+  translateIn(sheet);
+  const cv = sheet.querySelector("canvas"), ctx = cv.getContext("2d");
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  ctx.scale(dpr, dpr); ctx.lineWidth = 2.6; ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = "#0a1f44";
+  let drawing = false, empty = true, last = null;
+  const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.onpointerdown = e => { sheet.querySelector("[data-err]").innerHTML = ""; drawing = true; empty = false; last = pt(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last[0], last[1], 1.2, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); };
+  cv.onpointermove = e => {
+    if (!drawing) return;
+    for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) {
+      const p = pt(ev); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p;
+    }
+  };
+  cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
+  const close = () => sheet.remove();
+  const err = msg => { sheet.querySelector("[data-err]").innerHTML = `<div class="note err" role="alert">${icon("alert")}<span>${esc(msg)}</span></div>`; translateIn(sheet.querySelector("[data-err]")); };
+  sheet.querySelector("[data-x]").onclick = close;
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  sheet.querySelector("[data-clear]").onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); empty = true; };
+  sheet.querySelector("[data-done]").onclick = async e => {
+    if (empty) return err("Bitte zuerst im Feld unterschreiben.");
+    if (!sheet.querySelector("[data-ok]").checked) return err("Bitte bestätige, dass du die Belehrung gelesen hast.");
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = T("Wird gespeichert …");
+    try {
+      await submitSignature(cv.toDataURL("image/png"));
+      close();
+    } catch (ex) {
+      console.error(ex);
+      btn.disabled = false; btn.textContent = T("Unterschrift abgeben");
+      err("Speichern hat nicht geklappt. Bitte Verbindung prüfen und nochmal tippen.");
+    }
+  };
+}
+
+async function submitSignature(pngDataUrl) {
+  await loadScript(PDFLIB);
+  const { PDFDocument, rgb, StandardFonts } = PDFLib;
+  const pdf = await PDFDocument.load(doc.bytes);
+  const page = pdf.getPages()[doc.feld.page];
+  const { width: W, height: H } = page.getSize(), f = doc.feld;
+  const png = await pdf.embedPng(pngDataUrl);
+  // Unterschrift ins Feld einpassen, Seitenverhältnis behalten (pdf-lib zählt y von unten)
+  const fw = f.w * W, fh = f.h * H, s = Math.min(fw / png.width, fh / png.height);
+  const w = png.width * s, h = png.height * s;
+  page.drawImage(png, { x: f.x * W + (fw - w) / 2, y: H - (f.y + f.h) * H + (fh - h) / 2, width: w, height: h });
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const stamp = `${session.user.name} (${session.user.userId}) · ${new Date().toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })} · digital unterschrieben`;
+  page.drawText(stamp, { x: f.x * W, y: Math.max(4, H - (f.y + f.h) * H - 9), size: 7, font, color: rgb(.35, .35, .38) });
+  // Protokollseite: belegt, wer welches Dokument (Fingerabdruck) wann unterschrieben hat
+  const pr = pdf.addPage([595, 842]), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  let y = 780;
+  const line = (t, f = font, size = 11) => { pr.drawText(t, { x: 56, y, size, font: f, color: rgb(.1, .1, .12) }); y -= size * 1.9; };
+  line("Unterschriftsprotokoll", bold, 18); y -= 8;
+  line("Dokument: " + doc.titel);
+  line("Belehrungs-ID: " + doc.id);
+  line("Unterschrieben von: " + session.user.name + " (Personalnummer " + session.user.userId + ")");
+  line("Zeitpunkt: " + new Date().toLocaleString("de-DE", { dateStyle: "long", timeStyle: "medium" }));
+  line("Bestätigung: Ich habe die Belehrung gelesen und verstanden.");
+  y -= 8; line("Fingerabdruck des Originaldokuments (SHA-256):", bold);
+  line(doc.hash.slice(0, 32), font, 10); line(doc.hash.slice(32), font, 10);
+  y -= 8;
+  ["Der Fingerabdruck ändert sich, sobald das Originaldokument auch nur minimal verändert wird.",
+   "Er wird zusätzlich in der Zentrale gespeichert und kann dort abgeglichen werden.",
+   "Digital unterschrieben im Hergarten Mitarbeiter-Portal."].forEach(t => line(t, font, 9));
+  const out = await pdf.save();
+  const res = await api({ action: "signBelehrung", id: doc.id, pdf: bytesToB64(out) });
+  if (!res.success) throw new Error(res.message);
+  const b = data.belehrungen.find(x => x.id === doc.id);
+  if (b) b.unterschrieben = new Date().toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  view = { type: "done", titel: doc.titel };
+  render();
+  load();
+}
+
+function viewDone() {
+  const left = offeneBelehrungen().length;
+  return `<div class="big-ok"><div class="ic green">${icon("check")}</div>
+      <h1>Unterschrieben</h1><p class="sub">${esc(view.titel)} ist bei der Zentrale angekommen.</p></div>
+    <button class="btn" data-act="home">${left ? "Zur nächsten Aufgabe" : "Zurück zu Heute"}</button>`;
+}
+
+// ---------- Rendern & Ereignisse ----------
+function render() {
+  if (!session) return renderLogin();
+  window.scrollTo(0, 0);
+  if (view) {
+    const inner = view.type === "news" ? viewNews(view.id) : view.type === "bel" ? viewBelehrung(view.id) : view.type === "privacy" ? viewDatenschutz() : viewDone();
+    app.innerHTML = shell(inner, { back: view.type !== "done" });
+    if (view.type === "bel") openDoc(view.id);
+  } else {
+    const inner = { heute: viewHeute, infos: viewInfos, unterschreiben: viewUnterschreiben, ideen: viewIdeen, profil: viewProfil }[tab]();
+    const first = session.user.name.split(" ")[0];
+    const hello = tab === "heute" ? `<div class="hello"><small>${esc(dateLine())}</small><h1>Hallo <span data-no-tr>${esc(first)}</span></h1></div>` : "";
+    app.innerHTML = shell(inner, { hello });
+    if (tab === "ideen") bindMelden();
+  }
+  translateIn(app);
+}
+
+app.addEventListener("click", async e => {
+  const t = e.target.closest("[data-tab],[data-news],[data-bel],[data-act]");
+  if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; view = null; draft.sent = false; return render(); }
+  if (t.dataset.news) { view = { type: "news", id: t.dataset.news }; return render(); }
+  if (t.dataset.bel) { view = { type: "bel", id: t.dataset.bel }; return render(); }
+  const act = t.dataset.act;
+  if (act === "back" || act === "home") { if (act === "home") tab = offeneBelehrungen().length ? "unterschreiben" : "heute"; view = null; doc = null; return render(); }
+  if (act === "logout") return logout();
+  if (act === "privacy") { view = { type: "privacy" }; return render(); }
+  if (act === "sign" && doc) return openSignSheet();
+  if (act === "nofoto") { draft.foto = null; return render(); }
+  if (act === "read") {
+    t.disabled = true;
+    try {
+      const res = await api({ action: "markRead", newsId: t.dataset.id });
+      if (!res.success) throw new Error(res.message);
+      const n = data.news.find(x => x.id === t.dataset.id);
+      if (n) n.gelesen = new Date().toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
+      view = null; render();
+    } catch (err) { t.disabled = false; }
+  }
+});
+
+function bindMelden() {
+  const f = document.getElementById("meldForm");
+  f.betreff.oninput = () => { draft.betreff = f.betreff.value; draft.sent = false; };
+  f.nachricht.oninput = () => { draft.nachricht = f.nachricht.value; draft.sent = false; };
+  const file = document.getElementById("foto");
+  if (file) file.onchange = async () => {
+    if (!file.files[0]) return;
+    try { draft.foto = await shrinkPhoto(file.files[0]); draft.error = ""; }
+    catch (e) { draft.error = "Das Foto konnte nicht gelesen werden."; }
+    render();
+  };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (!draft.betreff.trim() || !draft.nachricht.trim()) { draft.error = "Bitte Betreff und Nachricht ausfüllen."; return render(); }
+    const btn = document.getElementById("sendBtn");
+    btn.disabled = true; btn.lastElementChild.textContent = T("Wird gesendet …");
+    try {
+      const res = await api({ action: "addFeedback", betreff: draft.betreff, nachricht: draft.nachricht, foto: draft.foto });
+      if (!res.success) throw new Error(res.message);
+      draft = { betreff: "", nachricht: "", foto: null, sent: true, error: "" };
+      await load();
+    } catch (err) {
+      draft.error = "Senden hat nicht geklappt. Deine Idee ist noch da – bitte nochmal versuchen.";
+      render();
+    }
+  };
+}
+
+// Foto auf max. 1600 px verkleinern, als JPEG (Base64 ohne Präfix)
+function shrinkPhoto(fileObj) {
+  return new Promise((ok, fail) => {
+    const img = new Image(), url = URL.createObjectURL(fileObj);
+    img.onload = () => {
+      const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", .8).split(",")[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error("Bild")); };
+    img.src = url;
+  });
+}
+
+document.documentElement.lang = LANG;
+if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai") && !location.hostname.endsWith("claudeusercontent.com")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+if (session?.user?.token) start(); else renderLogin();
+}
+</script>
+</body>
+</html>

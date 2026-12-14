@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d4d84">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Hergarten Zentrale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef1f4; --card: #fff; --ink: #14202b; --ink2: #5f6b76; --line: #dde3e8; --fill: #e6ebef; --soft: #f5f7f9;
+  --blue: #0d4d84; --blue-dk: #093a64; --blue-bg: #e4eaf3; --red: #d7263d; --red-bg: #fdecee; --amber: #9a5b00; --amber-bg: #fff3dc; --green: #1f8a4c; --green-bg: #e7f5ec;
+  --r: 12px;
+  font-family: Barlow, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+::selection { background: #aebfda; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Gerüst */
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; background: linear-gradient(to right, var(--blue) 248px, var(--bg) 248px); }
+.side { background: var(--blue); color: #fff; padding: 18px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+.mark { width: 40px; height: 40px; border-radius: 50%; background: #fff; flex: none; }
+.mark svg { width: 100%; height: 100%; display: block; }
+.brand b { display: block; font-size: 18px; font-weight: 700; line-height: 1.1; }
+.brand span { font-size: 13px; opacity: .8; }
+.nav { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 10px; background: none; color: rgba(255,255,255,.85); font-size: 16px; font-weight: 600; text-align: left; }
+.nav svg { font-size: 20px; }
+.nav:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav[aria-current="page"] { background: #fff; color: var(--blue); }
+.nav .n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--red); color: #fff; font-size: 13px; line-height: 22px; text-align: center; }
+.side .me { margin-top: auto; padding: 12px; border-top: 1px solid rgba(255,255,255,.18); font-size: 14px; }
+.side .me b { display: block; font-weight: 600; }
+.side .me button { background: none; border: 0; color: #fff; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0 0; font-size: 14px; }
+main { padding: 28px 32px 64px; max-width: 1180px; width: 100%; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+h1 { font-size: 30px; font-weight: 700; margin: 0; letter-spacing: -.01em; line-height: 1.1; }
+.sub { color: var(--ink2); margin: 4px 0 0; }
+h2 { font-size: 19px; font-weight: 700; margin: 0 0 12px; }
+.back { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; color: var(--blue); font-weight: 600; padding: 0; margin-bottom: 10px; }
+
+/* Bausteine */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+@media (max-width: 1000px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.stack { display: grid; gap: 20px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 700; font-size: 16px; white-space: nowrap; }
+.btn:hover { background: var(--blue-dk); }
+.btn.sec { background: #fff; color: var(--blue); border-color: var(--line); }
+.btn.sec:hover { background: var(--soft); }
+.btn.danger { background: #fff; color: var(--red); border-color: #f1c6cc; }
+.btn.danger:hover { background: var(--red-bg); }
+.btn:disabled { opacity: .5; cursor: wait; }
+.btn svg { font-size: 18px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--blue-bg); color: var(--blue); white-space: nowrap; }
+.chip.red { background: var(--red-bg); color: var(--red); } .chip.green { background: var(--green-bg); color: var(--green); }
+.chip.gray { background: var(--fill); color: var(--ink2); } .chip.amber { background: var(--amber-bg); color: var(--amber); }
+.muted { color: var(--ink2); }
+.small { font-size: 14px; }
+.note { padding: 12px 14px; border-radius: 10px; font-size: 15px; margin: 12px 0 0; }
+.note.err { background: var(--red-bg); color: var(--red); } .note.ok { background: var(--green-bg); color: var(--green); }
+.empty { padding: 28px; text-align: center; color: var(--ink2); border: 1px dashed #c9d2d9; border-radius: var(--r); background: var(--soft); }
+
+/* Fortschritt */
+.prog { display: flex; align-items: center; gap: 10px; }
+.bar { flex: 1; height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; min-width: 60px; }
+.bar i { display: block; height: 100%; background: var(--green); border-radius: 4px; }
+.prog b { font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Tabellen */
+.table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.table th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink2); padding: 10px 14px; background: var(--soft); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table tr.click { cursor: pointer; }
+.table tr.click:hover td { background: #f7f9fb; }
+.table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scroll { overflow-x: auto; border-radius: var(--r); }
+.t-title b { display: block; font-weight: 600; }
+
+/* Formulare */
+.form { display: grid; gap: 16px; }
+label.f { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink2); }
+.f input, .f textarea, .f select, .tool input, .tool select { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #ccd5dc; border-radius: 10px; background: #fff; font-size: 16px; font-weight: 400; color: var(--ink); }
+.f textarea { min-height: 160px; resize: vertical; line-height: 1.5; }
+.f input:focus, .f textarea:focus, .f select:focus, .tool input:focus, .tool select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px #d3deec; }
+.f .hint { font-weight: 400; font-size: 13px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cb { display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--ink); cursor: pointer; }
+.cb input { width: 20px; height: 20px; accent-color: var(--blue); flex: none; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.actions .right { margin-left: auto; }
+.tool { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.tool .search { flex: 1 1 240px; position: relative; }
+.tool .search svg { position: absolute; left: 12px; top: 13px; color: var(--ink2); }
+.tool .search input { padding-left: 38px; }
+.tool select { width: auto; }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 12px; font-size: 14px; color: var(--blue); font-weight: 600; }
+.pick button:hover { background: var(--blue-bg); }
+
+/* Empfänger-Auswahl */
+.who-mode { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.who-mode label { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: #fff; }
+.who-mode label:has(input:checked) { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); background: #f6f9fc; }
+.who-mode input { accent-color: var(--blue); width: 18px; height: 18px; margin-top: 2px; }
+.who-mode b { display: block; color: var(--ink); }
+.who-mode span { font-size: 14px; color: var(--ink2); font-weight: 400; }
+.who-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+.who-col { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--soft); }
+.who-col h3 { font-size: 14px; margin: 0 0 8px; color: var(--ink2); font-weight: 600; }
+.who-col .list { display: grid; gap: 6px; max-height: 240px; overflow: auto; }
+.who-col input[type=search] { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid #ccd5dc; border-radius: 8px; margin-bottom: 8px; }
+.who-sum { margin-top: 12px; font-weight: 600; color: var(--blue); }
+.who-sum.zero { color: var(--red); }
+
+/* PDF + Feld */
+.pages { display: grid; gap: 12px; max-height: 720px; overflow: auto; padding: 12px; background: #d9dfe5; border-radius: var(--r); }
+.page { position: relative; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); user-select: none; touch-action: none; cursor: crosshair; }
+.page canvas { display: block; width: 100%; height: auto; }
+.field { position: absolute; border: 2px solid var(--red); background: rgba(215,38,61,.1); border-radius: 4px; display: grid; place-items: center; color: var(--red); font-size: 13px; font-weight: 700; pointer-events: none; }
+.drop { display: grid; place-items: center; gap: 8px; padding: 36px; border: 2px dashed #b7c3cd; border-radius: var(--r); background: var(--soft); text-align: center; cursor: pointer; color: var(--ink2); }
+.drop:hover { border-color: var(--blue); color: var(--blue); }
+.drop svg { font-size: 34px; color: var(--blue); }
+
+/* Login */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--blue); }
+.login form { width: 100%; max-width: 400px; background: #fff; border-radius: 16px; padding: 32px; }
+.login .mark { width: 72px; height: 72px; margin: 0 auto 12px; box-shadow: 0 0 0 1px var(--line); }
+.login h1 { text-align: center; font-size: 26px; }
+.login .sub { text-align: center; margin-bottom: 22px; }
+.login .btn { width: 100%; margin-top: 6px; }
+.loading { padding: 60px 0; text-align: center; color: var(--ink2); }
+.ideas { display: grid; gap: 12px; }
+.idea { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+.idea p { margin: 4px 0 0; white-space: pre-line; }
+.idea-reply { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+.idea-reply select, .idea-reply input { min-height: 44px; padding: 8px 12px; border: 1px solid #ccd5dc; border-radius: 10px; background: #fff; font-size: 15px; }
+.idea-reply input { flex: 1 1 260px; }
+.side .me button + button { margin-left: 2px; }
+@media print {
+  .side, .noprint, .back, #bf, [data-filter], .tool { display: none !important; }
+  .app { display: block; background: none; } main { padding: 0; max-width: none; }
+  .grid2 { display: block; } .card { border: 0; padding: 0; } body { background: #fff; }
+  tr[data-st] { display: table-row !important; }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; background: var(--bg); }
+  .side { position: sticky; top: 0; z-index: 10; height: auto; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; }
+  .side::-webkit-scrollbar { display: none; }
+  .brand { padding: 0 6px 0 0; flex: none; } .brand div { display: none; } .brand .mark { width: 34px; height: 34px; }
+  .nav { width: auto; flex: none; padding: 9px 12px; font-size: 15px; }
+  .side .me { display: none; }
+  main { padding: 20px 16px 48px; }
+  h1 { font-size: 26px; }
+  .head .actions { width: 100%; } .head .actions .btn { flex: 1; }
+  .row2 { grid-template-columns: 1fr; }
+  .idea { grid-template-columns: 1fr; } .idea > div:last-child { text-align: left !important; }
+  .side { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+  /* Tabellenzeilen werden zu Karten */
+  .table thead { display: none; }
+  .table, .table tbody { display: block; }
+  .table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .table tr:last-child { border-bottom: 0; }
+  .table td { display: block; padding: 0; border: 0; width: auto !important; min-width: 0 !important; }
+  .table td.t-title, .table td:has(.prog) { flex-basis: 100%; }
+  .table td.num { font-size: 14px; }
+  .card { padding: 16px; }
+  .card .table tr { padding: 12px 0; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 283.47 283.47"><path fill="#aebfda" d="M 125.73 210.41 L 119.67 255.44 C 117.62 255.05 115.57 254.61 113.55 254.10 L 113.55 210.41 Z M 125.73 210.41"/><path fill="#aebfda" d="M 234.37 76.80 L 169.37 76.80 L 169.37 147.35 L 113.55 147.35 L 113.55 76.80 L 48.58 76.80 L 94.19 45.75 L 129.04 45.75 L 129.14 111.46 L 154.17 111.46 L 154.26 45.75 L 189.00 45.75 Z M 234.37 76.80"/><path fill="#aebfda" d="M 169.37 210.41 L 169.37 254.10 C 167.42 254.59 165.46 255.02 163.48 255.40 L 157.42 210.41 Z M 169.37 210.41"/><path fill="#0d4d84" d="M 169.37 259.93 C 160.41 262.05 151.06 263.17 141.46 263.17 C 74.35 263.17 19.75 208.57 19.75 141.46 C 19.75 74.35 74.35 19.75 141.46 19.75 C 208.57 19.75 263.17 74.35 263.17 141.46 C 263.17 166.52 255.57 189.82 242.54 209.20 C 225.66 234.30 199.68 252.81 169.37 259.93 M 141.46 6.24 C 66.90 6.24 6.24 66.90 6.24 141.46 C 6.24 216.03 66.90 276.68 141.46 276.68 C 216.02 276.68 276.69 216.03 276.69 141.46 C 276.69 66.90 216.02 6.24 141.46 6.24"/><path fill="#0d4d84" d="M 239.35 80.21 L 239.35 203.73 C 224.14 227.57 200.44 245.51 172.55 253.26 L 172.55 207.22 L 110.37 207.22 L 110.37 253.26 C 82.48 245.51 58.79 227.57 43.57 203.73 L 43.57 80.21 L 110.37 80.21 L 110.37 150.54 L 172.55 150.54 L 172.55 80.21 Z M 239.35 80.21"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-4 0"/><path d="M8 9h5M8 13h5M8 17h3"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 17c1.5-2 2.5-2 3 0s1.5 2 3-.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="m10 13.5 4.5-4.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.6 5.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></symbol>
+</svg>
+<script>
+{
+const API_URL = "https://script.google.com/macros/s/AKfycbw0XgqootO2kixm6jFXHJQAi1PdeYy7RUbozR4ixQXJIgHFsWk517KOBGMQUSgB57Ib9w/exec";
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const KATEGORIEN = ["Allgemein", "Disposition & Tour", "Fuhrpark & Technik", "Sicherheit", "Personal"];
+
+const app = document.getElementById("app");
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem("hg_admin") || "null"); } catch (e) {}
+let D = null;                 // Daten aus adminData
+let page = "start", sel = null, flash = "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (n, cls = "i") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const logo = `<span class="mark" role="img" aria-label="Hergarten"><svg><use href="#logo"/></svg></span>`;
+
+async function api(payload) {
+  const res = await fetch(API_URL, {
+    method: "POST", redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...payload, token: session?.token })
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const out = await res.json();
+  if (out.auth === false) logout();
+  return out;
+}
+
+// ---------- Login ----------
+function renderLogin(msg = "") {
+  app.innerHTML = `<div class="login"><form id="lf" class="form" novalidate>
+    ${logo}<div><h1>Zentrale</h1><p class="sub">Hergarten Mitarbeiter-Portal</p></div>
+    <label class="f">Personalnummer<input name="uid" autocomplete="username" autocapitalize="characters" required></label>
+    <label class="f">PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    ${msg ? `<div class="note err" role="alert">${esc(msg)}</div>` : ""}
+    <button class="btn" id="lb">Anmelden</button></form></div>`;
+  const f = document.getElementById("lf");
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = document.getElementById("lb"); b.disabled = true; b.textContent = "Wird geprüft …";
+    try {
+      const r = await api({ action: "login", userId: f.uid.value, pin: f.pin.value });
+      if (!r.success) return renderLogin(r.message);
+      if (r.user.rolle !== "Admin") return renderLogin("Dieser Zugang hat keine Rechte für die Zentrale. Fahrer nutzen die Mitarbeiter-App.");
+      session = r.user; sessionStorage.setItem("hg_admin", JSON.stringify(session));
+      load();
+    } catch (err) { renderLogin("Keine Verbindung zum Server. Bitte später nochmal versuchen."); }
+  };
+}
+function logout() { sessionStorage.removeItem("hg_admin"); session = null; D = null; renderLogin(); }
+
+async function load() {
+  if (!D) app.innerHTML = `<div class="loading">Wird geladen …</div>`;
+  try {
+    const r = await api({ action: "adminData" });
+    if (!r.success) { if (session) app.innerHTML = `<div class="loading">${esc(r.message)}</div>`; return; }
+    D = r; render();
+  } catch (e) { app.innerHTML = `<div class="loading">Keine Verbindung zum Server. <button class="btn sec" onclick="location.reload()">Neu laden</button></div>`; }
+}
+
+// ---------- Empfänger ----------
+const drivers = () => D.users.filter(u => u.rolle !== "Admin" && u.aktiv);
+const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, "de"));
+const standorte = () => uniq(D.users.map(u => u.standort));
+const gruppen = () => uniq(D.users.flatMap(u => u.gruppen.split(",").map(g => g.trim())));
+const userById = id => D.users.find(u => u.userId === String(id).toUpperCase());
+
+function parseZiel(z) {
+  const t = { alle: false, standort: new Set(), gruppe: new Set(), user: new Set() };
+  const parts = String(z || "alle").split(",").map(s => s.trim()).filter(Boolean);
+  if (!parts.length || parts.includes("alle")) t.alle = true;
+  parts.forEach(p => { const i = p.indexOf(":"); if (i > 0 && t[p.slice(0, i)]) t[p.slice(0, i)].add(p.slice(i + 1).trim()); });
+  return t;
+}
+function zielString(t) {
+  if (t.alle) return "alle";
+  return [...[...t.standort].map(v => "standort:" + v), ...[...t.gruppe].map(v => "gruppe:" + v), ...[...t.user].map(v => "user:" + v)].join(",");
+}
+// Gleiche Regel wie matchesTarget() im Backend
+function matches(t, u) {
+  if (t.alle) return true;
+  const g = u.gruppen.split(",").map(s => s.trim().toLowerCase());
+  return [...t.standort].some(v => v.toLowerCase() === String(u.standort).toLowerCase())
+    || [...t.gruppe].some(v => g.includes(v.toLowerCase()))
+    || [...t.user].some(v => v.toUpperCase() === u.userId);
+}
+function zielLabel(z) {
+  const t = parseZiel(z);
+  if (t.alle) return "Alle Fahrer";
+  const bits = [...[...t.standort].map(v => "Standort " + v), ...[...t.gruppe].map(v => "Gruppe " + v)];
+  if (t.user.size) bits.push(t.user.size === 1 ? (userById([...t.user][0])?.name || [...t.user][0]) : t.user.size + " einzelne Fahrer");
+  return bits.join(", ") || "Niemand";
+}
+
+// Baut die Auswahl in ein Element; getZiel() liefert den aktuellen Wert
+function whoPicker(el, ziel) {
+  const t = parseZiel(ziel);
+  let q = "";
+  const draw = () => {
+    const n = drivers().filter(u => matches(t, u)).length;
+    const box = (kind, val, label, sub = "") => `<label class="cb"><input type="checkbox" data-k="${kind}" value="${esc(val)}" ${t[kind].has(val) ? "checked" : ""}>
+      <span>${esc(label)}${sub ? ` <span class="muted small">${esc(sub)}</span>` : ""}</span></label>`;
+    const list = drivers().filter(u => !q || (u.name + " " + u.userId + " " + u.standort).toLowerCase().includes(q.toLowerCase()));
+    el.innerHTML = `
+      <div class="who-mode">
+        <label><input type="radio" name="wm" value="alle" ${t.alle ? "checked" : ""}><span><b>Alle Fahrer</b><span>Jeder aktive Fahrer bekommt es.</span></span></label>
+        <label><input type="radio" name="wm" value="auswahl" ${t.alle ? "" : "checked"}><span><b>Bestimmte Fahrer</b><span>Standorte, Gruppen oder einzelne Personen.</span></span></label>
+      </div>
+      ${t.alle ? "" : `<div class="who-cols">
+        <div class="who-col"><h3>Standorte</h3><div class="list">${standorte().map(s => box("standort", s, s, drivers().filter(u => u.standort === s).length + "")).join("") || `<span class="muted small">Noch keine Standorte</span>`}</div></div>
+        <div class="who-col"><h3>Gruppen</h3><div class="list">${gruppen().map(g => box("gruppe", g, g, drivers().filter(u => matches({ standort: new Set(), gruppe: new Set([g]), user: new Set() }, u)).length + "")).join("") || `<span class="muted small">Noch keine Gruppen. Gruppen vergibst du unter Mitarbeiter.</span>`}</div></div>
+        <div class="who-col"><h3>Einzelne Fahrer</h3><input type="search" placeholder="Name oder Personalnummer" value="${esc(q)}" data-q>
+          <div class="list">${list.map(u => box("user", u.userId, u.name, u.userId + " · " + u.standort)).join("") || `<span class="muted small">Kein Treffer</span>`}</div></div>
+      </div>`}
+      <div class="who-sum ${n ? "" : "zero"}">${n ? `Geht an ${n} ${n === 1 ? "Fahrer" : "Fahrer"}` : "Noch niemand ausgewählt"}</div>`;
+    el.querySelectorAll("[name=wm]").forEach(r => r.onchange = () => { t.alle = r.value === "alle"; draw(); });
+    el.querySelectorAll("[data-k]").forEach(c => c.onchange = () => { t[c.dataset.k][c.checked ? "add" : "delete"](c.value); draw(); });
+    const qs = el.querySelector("[data-q]");
+    if (qs) qs.oninput = () => { q = qs.value; const pos = qs.selectionStart; draw(); const n2 = el.querySelector("[data-q]"); n2.focus(); n2.setSelectionRange(pos, pos); };
+  };
+  draw();
+  return { get: () => zielString(t), count: () => drivers().filter(u => matches(t, u)).length };
+}
+
+// ---------- Helfer ----------
+function prog(done, total) {
+  const pct = total ? Math.round(done / total * 100) : 0;
+  return `<div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${done} / ${total}</b></div>`;
+}
+const validSigs = b => b.unterschriften.filter(s => s.gueltig);
+const signedOf = b => validSigs(b).filter(s => b.empfaenger.includes(s.userId)).length;
+const fmtFrist = f => f ? f.split("-").reverse().join(".") : "";
+const overdue = b => b.frist && b.frist < new Date().toLocaleDateString("sv") && signedOf(b) < b.empfaenger.length;
+const belMeta = b => [b.frist ? (overdue(b) ? `<span class="chip red">Frist ${esc(fmtFrist(b.frist))} überschritten</span>` : `<span class="chip gray">bis ${esc(fmtFrist(b.frist))}</span>`) : "", b.jaehrlich ? `<span class="chip">jährlich</span>` : ""].join(" ");
+const readOf = n => n.gelesen.filter(g => n.empfaenger.includes(g.userId)).length;
+function go(p, id = null) { page = p; sel = id; flash = ""; render(); window.scrollTo(0, 0); }
+async function run(btn, payload, okMsg, next) {
+  const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Wird gespeichert …";
+  try {
+    const r = await api(payload);
+    if (!r.success) throw new Error(r.message);
+    await load2(); flash = okMsg; next ? next(r) : render();
+  } catch (e) {
+    btn.disabled = false; btn.innerHTML = label;
+    const n = document.getElementById("msg"); if (n) n.innerHTML = `<div class="note err" role="alert">${esc(e.message || "Speichern hat nicht geklappt.")}</div>`;
+  }
+}
+async function load2() { const r = await api({ action: "adminData" }); if (r.success) D = r; }
+const flashBox = () => flash ? `<div class="note ok" role="status">${esc(flash)}</div>` : "";
+
+// ---------- Rahmen ----------
+function render() {
+  if (!session) return renderLogin();
+  if (!D) return load();
+  const openSig = D.belehrungen.reduce((a, b) => a + b.empfaenger.length - signedOf(b), 0);
+  const navs = [["start", "home", "Übersicht"], ["infos", "news", "Infos"], ["belehrungen", "sign", "Belehrungen", openSig], ["mitarbeiter", "users", "Mitarbeiter"], ["ideen", "bulb", "Ideen"]];
+  const views = { start: vStart, infos: vInfos, info: vInfo, belehrungen: vBelehrungen, belehrung: vBelehrung, neuebel: vNeueBel, mitarbeiter: vMitarbeiter, person: vPerson, import: vImport, ideen: vIdeen, einstellungen: vEinstellungen };
+  const cur = { info: "infos", belehrung: "belehrungen", neuebel: "belehrungen", person: "mitarbeiter", import: "mitarbeiter" }[page] || page;
+  app.innerHTML = `<div class="app">
+    <aside class="side">
+      <div class="brand">${logo}<div><b>Zentrale</b><span>Hergarten Gruppe</span></div></div>
+      ${navs.map(([id, ic, label, n]) => `<button class="nav" data-go="${id}" ${cur === id ? 'aria-current="page"' : ""}>${icon(ic)}<span>${label}</span>${n ? `<span class="n" title="Offene Unterschriften">${n}</span>` : ""}</button>`).join("")}
+      <div class="me"><b>${esc(session.name)}</b>${esc(session.userId)}<br><button data-act="logout">Abmelden</button> · <button data-go="einstellungen">Einstellungen</button></div>
+    </aside>
+    <main id="main"></main></div>`;
+  const m = document.getElementById("main");
+  views[page](m);
+  document.querySelector('.nav[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+app.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g) return go(g.dataset.go, g.dataset.id || null);
+  if (e.target.closest('[data-act="logout"]')) logout();
+});
+
+// ---------- Übersicht ----------
+function vStart(m) {
+  const bel = D.belehrungen.filter(b => b.empfaenger.length);
+  const wichtig = D.news.filter(n => n.wichtig && n.empfaenger.length).slice(0, 6);
+  m.innerHTML = `<div class="head"><div><h1>Übersicht</h1><p class="sub">${esc(new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }))}</p></div>
+      <div class="actions"><button class="btn sec" data-go="info" data-id="neu">${icon("plus")}Neue Info</button><button class="btn" data-go="neuebel">${icon("plus")}Neue Belehrung</button></div></div>
+    <div class="grid2">
+      <section class="card"><h2>Belehrungen – wer hat unterschrieben?</h2>
+        ${bel.length ? `<table class="table" style="border:0"><tbody>${bel.map(b => {
+          const open = b.empfaenger.length - signedOf(b);
+          return `<tr class="click" data-go="belehrung" data-id="${esc(b.id)}"><td class="t-title"><b>${esc(b.titel)}</b><span class="muted small">${esc(zielLabel(b.ziel))}</span> ${belMeta(b)}</td>
+            <td style="width:38%">${prog(signedOf(b), b.empfaenger.length)}</td><td style="width:90px">${open ? `<span class="chip red">${open} offen</span>` : `<span class="chip green">fertig</span>`}</td></tr>`; }).join("")}</tbody></table>`
+          : `<div class="empty">Noch keine Belehrungen. Lege die erste mit „Neue Belehrung“ an.</div>`}
+      </section>
+      <div class="stack">
+        <section class="card"><h2>Wichtige Infos – gelesen</h2>
+          ${wichtig.length ? `<table class="table" style="border:0"><tbody>${wichtig.map(n => `<tr class="click" data-go="info" data-id="${esc(n.id)}">
+            <td class="t-title"><b>${esc(n.titel)}</b></td><td style="width:45%">${prog(readOf(n), n.empfaenger.length)}</td></tr>`).join("")}</tbody></table>`
+            : `<div class="empty">Keine wichtigen Infos mit Lesebestätigung.</div>`}
+        </section>
+        <section class="card"><h2>Neueste Ideen</h2>
+          ${D.ideen.length ? D.ideen.slice(0, 4).map(i => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(i.betreff)}</b><div class="muted small">${esc(i.name)} · ${esc(i.datum)}</div></div>`).join("")
+            + `<button class="back" style="margin:12px 0 0" data-go="ideen">Alle Ideen ansehen</button>` : `<div class="empty">Noch keine Ideen eingegangen.</div>`}
+        </section>
+      </div>
+    </div>`;
+}
+
+// ---------- Infos ----------
+function vInfos(m) {
+  m.innerHTML = `<div class="head"><div><h1>Infos</h1><p class="sub">Mitteilungen an die Fahrer. Wichtige Infos müssen bestätigt werden.</p></div>
+      <button class="btn" data-go="info" data-id="neu">${icon("plus")}Neue Info</button></div>
+    ${flashBox()}
+    ${D.news.length ? `<div class="scroll"><table class="table"><thead><tr><th>Info</th><th>Empfänger</th><th>Gelesen</th><th>Datum</th></tr></thead><tbody>
+      ${D.news.map(n => `<tr class="click" data-go="info" data-id="${esc(n.id)}">
+        <td class="t-title"><b>${esc(n.titel)}</b>${n.wichtig ? `<span class="chip red">Wichtig</span> ` : ""}<span class="muted small">${esc(n.kategorie)}</span></td>
+        <td>${esc(zielLabel(n.ziel))}<div class="muted small">${n.empfaenger.length} Fahrer</div></td>
+        <td style="min-width:170px">${n.wichtig ? prog(readOf(n), n.empfaenger.length) : `<span class="muted small">ohne Bestätigung</span>`}</td>
+        <td class="num muted">${esc(n.datum)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty">Noch keine Infos.</div>`}`;
+}
+
+function vInfo(m) {
+  const neu = sel === "neu", n = neu ? { titel: "", kategorie: "Allgemein", text: "", wichtig: false, ziel: "alle", empfaenger: [], gelesen: [] } : D.news.find(x => x.id === sel);
+  if (!n) return go("infos");
+  m.innerHTML = `<button class="back" data-go="infos">${icon("back")}Alle Infos</button>
+    <div class="head"><h1>${neu ? "Neue Info" : esc(n.titel)}</h1></div>
+    <div class="${neu || !n.wichtig ? "" : "grid2"}">
+      <form class="card form" id="nf" novalidate>
+        <label class="f">Überschrift<input name="titel" maxlength="140" required value="${esc(n.titel)}" placeholder="Baustelle A46: Auffahrt Holzheim gesperrt"></label>
+        <label class="f">Kategorie<select name="kategorie">${uniq([...KATEGORIEN, n.kategorie]).map(k => `<option ${k === n.kategorie ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>
+        <label class="f">Text<textarea name="text" required placeholder="Was müssen die Fahrer wissen?">${esc(n.text)}</textarea></label>
+        <label class="cb"><input type="checkbox" name="wichtig" ${n.wichtig ? "checked" : ""}><span><b>Wichtig</b> – Fahrer müssen „Gelesen und verstanden“ bestätigen</span></label>
+        <div><h2 style="margin-top:8px">Empfänger</h2><div id="who"></div></div>
+        <div id="msg">${flashBox()}</div>
+        <div class="actions"><button class="btn" id="save">${neu ? "Veröffentlichen" : "Änderungen speichern"}</button>
+          ${neu ? "" : `<button type="button" class="btn danger right" id="del">${icon("trash")}Löschen</button>`}</div>
+      </form>
+      ${!neu && n.wichtig ? statusCard("Gelesen", n.empfaenger, n.gelesen, "gelesen am", null) : ""}
+    </div>`;
+  const who = whoPicker(document.getElementById("who"), n.ziel);
+  const f = document.getElementById("nf");
+  f.onsubmit = e => {
+    e.preventDefault();
+    if (!f.titel.value.trim() || !f.text.value.trim()) return document.getElementById("msg").innerHTML = `<div class="note err">Bitte Überschrift und Text ausfüllen.</div>`;
+    if (!who.count()) return document.getElementById("msg").innerHTML = `<div class="note err">Bitte mindestens einen Empfänger auswählen.</div>`;
+    const p = { titel: f.titel.value.trim(), kategorie: f.kategorie.value, text: f.text.value.trim(), wichtig: f.wichtig.checked, ziel: who.get() };
+    run(document.getElementById("save"), neu ? { action: "addNews", ...p } : { action: "updateNews", id: n.id, ...p },
+      neu ? "Info veröffentlicht. Die Fahrer sehen sie beim nächsten Öffnen der App." : "Gespeichert.",
+      () => { if (neu) { page = "infos"; } render(); });
+  };
+  const del = document.getElementById("del");
+  if (del) del.onclick = () => { if (confirm(`Info „${n.titel}“ löschen?`)) run(del, { action: "deleteNews", id: n.id }, "Info gelöscht.", () => { page = "infos"; render(); }); };
+}
+
+// Statusliste: wer hat gelesen/unterschrieben, wer fehlt noch
+function statusCard(doneWord, empfaenger, done, dateWord, fileFn, bel) {
+  const late = bel && bel.frist && bel.frist < new Date().toLocaleDateString("sv");
+  const byId = Object.fromEntries(done.map(d => [d.userId, d]));
+  const rows = empfaenger.map(id => ({ u: userById(id) || { userId: id, name: id, standort: "" }, d: byId[id] }))
+    .sort((a, b) => (a.d ? 1 : 0) - (b.d ? 1 : 0) || a.u.name.localeCompare(b.u.name, "de"));
+  const open = rows.filter(r => !r.d).length;
+  return `<section class="card"><h2>${doneWord}: ${rows.length - open} von ${rows.length}</h2>
+    ${prog(rows.length - open, rows.length)}
+    <div class="tool" style="margin:14px 0 10px"><select data-filter><option value="alle">Alle anzeigen</option><option value="offen">Nur offen (${open})</option><option value="fertig">Nur erledigt (${rows.length - open})</option></select></div>
+    ${rows.length ? `<table class="table"><tbody>${rows.map(r => `<tr data-st="${r.d ? "fertig" : "offen"}">
+      <td class="t-title"><b>${esc(r.u.name)}</b><span class="muted small">${esc(r.u.userId)} · ${esc(r.u.standort)}</span></td>
+      <td>${r.d ? `<span class="chip green">${icon("check")}${esc(dateWord)} ${esc(r.d.datum)}</span>${r.d.gueltigBis ? `<div class="muted small">gültig bis ${esc(r.d.gueltigBis)}</div>` : ""}` : `<span class="chip red">${late ? "überfällig" : "offen"}</span>`}</td>
+      ${fileFn ? `<td style="text-align:right">${r.d && r.d.fileId ? `<button class="btn sec" data-file="${esc(r.d.fileId)}" style="min-height:36px;padding:0 12px;font-size:14px">${icon("file")}PDF</button>` : ""}</td>` : ""}
+    </tr>`).join("")}</tbody></table>` : `<div class="empty">Noch keine Empfänger.</div>`}
+  </section>`;
+}
+document.addEventListener("change", e => {
+  const s = e.target.closest("[data-filter]"); if (!s) return;
+  s.closest("section").querySelectorAll("tr[data-st]").forEach(tr => tr.hidden = s.value !== "alle" && tr.dataset.st !== s.value);
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-file]"); if (!b) return;
+  const label = b.innerHTML; b.disabled = true; b.textContent = "Lädt …";
+  try {
+    const r = await api({ action: "getFile", fileId: b.dataset.file });
+    if (!r.success) throw new Error(r.message);
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.pdf), c => c.charCodeAt(0))], { type: "application/pdf" }));
+    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.click();
+  } catch (err) { alert("Die PDF konnte nicht geöffnet werden."); }
+  b.disabled = false; b.innerHTML = label;
+});
+
+// ---------- Belehrungen ----------
+function vBelehrungen(m) {
+  m.innerHTML = `<div class="head"><div><h1>Belehrungen</h1><p class="sub">PDF hochladen, Unterschriftsstelle markieren, Fahrer zuweisen.</p></div>
+      <button class="btn" data-go="neuebel">${icon("plus")}Neue Belehrung</button></div>
+    ${flashBox()}
+    ${D.belehrungen.length ? `<div class="scroll"><table class="table"><thead><tr><th>Belehrung</th><th>Empfänger</th><th>Unterschrieben</th><th>Angelegt</th></tr></thead><tbody>
+      ${D.belehrungen.map(b => { const open = b.empfaenger.length - signedOf(b); return `<tr class="click" data-go="belehrung" data-id="${esc(b.id)}">
+        <td class="t-title"><b>${esc(b.titel)}</b>${open ? `<span class="chip red">${open} offen</span>` : `<span class="chip green">alle unterschrieben</span>`} ${belMeta(b)}</td>
+        <td>${esc(zielLabel(b.ziel))}</td><td style="min-width:180px">${prog(signedOf(b), b.empfaenger.length)}</td><td class="num muted">${esc(b.datum)}</td></tr>`; }).join("")}
+      </tbody></table></div>` : `<div class="empty">Noch keine Belehrungen.</div>`}`;
+}
+
+function vBelehrung(m) {
+  const b = D.belehrungen.find(x => x.id === sel);
+  if (!b) return go("belehrungen");
+  m.innerHTML = `<button class="back" data-go="belehrungen">${icon("back")}Alle Belehrungen</button>
+    <div class="head"><div><h1>${esc(b.titel)}</h1><p class="sub">Angelegt ${esc(b.datum)} von ${esc(b.autor)} ${belMeta(b)}</p></div>
+      <div class="actions noprint">
+        <button class="btn sec" id="csv">${icon("download")}Nachweis als Excel</button>
+        <button class="btn sec" onclick="print()">${icon("file")}Drucken / PDF</button>
+        ${signedOf(b) < b.empfaenger.length ? `<button class="btn" id="remind">${icon("alert")}Offene erinnern</button>` : ""}
+      </div></div>
+    ${b.erinnert ? `<p class="muted small" style="margin:-8px 0 14px">Zuletzt erinnert: ${esc(b.erinnert)}</p>` : ""}
+    <div id="rmsg"></div>
+    <div class="grid2">
+      ${statusCard("Unterschrieben", b.empfaenger, validSigs(b), "am", true, b)}
+      <form class="card form" id="bf" novalidate>
+        <h2>Einstellungen</h2>
+        <label class="f">Titel<input name="titel" required value="${esc(b.titel)}"></label>
+        <label class="f">Kurzbeschreibung<input name="beschreibung" value="${esc(b.beschreibung)}"></label>
+        ${fristFields(b)}
+        <div><h2 style="margin-top:6px">Empfänger</h2><p class="muted small" style="margin:-6px 0 10px">Wer schon unterschrieben hat, bleibt unterschrieben.</p><div id="who"></div></div>
+        <div id="msg">${flashBox()}</div>
+        <div class="actions"><button class="btn" id="save">Speichern</button><button type="button" class="btn danger right" id="del">${icon("trash")}Löschen</button></div>
+      </form>
+    </div>`;
+  const who = whoPicker(document.getElementById("who"), b.ziel);
+  const f = document.getElementById("bf");
+  f.onsubmit = e => {
+    e.preventDefault();
+    if (!f.titel.value.trim()) return document.getElementById("msg").innerHTML = `<div class="note err">Bitte einen Titel eingeben.</div>`;
+    run(document.getElementById("save"), { action: "updateBelehrung", id: b.id, titel: f.titel.value.trim(), beschreibung: f.beschreibung.value.trim(), ziel: who.get(), frist: f.frist.value, jaehrlich: f.jaehrlich.checked }, "Gespeichert.");
+  };
+  const rb = document.getElementById("remind");
+  if (rb) rb.onclick = () => run(rb, { action: "remindBelehrung", id: b.id }, "", () => { flash = ""; render(); document.getElementById("rmsg").innerHTML = `<div class="note ok" role="status">Erinnerung gesetzt. Wer noch nicht unterschrieben hat, sieht beim nächsten Öffnen der App einen roten Hinweis.</div>`; });
+  document.getElementById("csv").onclick = () => exportCsv(b);
+  document.getElementById("del").onclick = e => {
+    if (confirm(`Belehrung „${b.titel}“ löschen? Fahrer sehen sie dann nicht mehr. Bereits unterschriebene PDFs bleiben im Drive.`))
+      run(e.currentTarget, { action: "deleteBelehrung", id: b.id }, "Belehrung gelöscht.", () => { page = "belehrungen"; render(); });
+  };
+}
+
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fail(new Error(src)); document.head.appendChild(s);
+  });
+}
+function bytesToB64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+
+function vNeueBel(m) {
+  let pdfBytes = null, feld = null;
+  m.innerHTML = `<button class="back" data-go="belehrungen">${icon("back")}Alle Belehrungen</button>
+    <div class="head"><div><h1>Neue Belehrung</h1><p class="sub">Drei Schritte: Dokument, Unterschriftsstelle, Empfänger.</p></div></div>
+    <form class="form" id="bf" novalidate>
+      <section class="card form"><h2>1. Dokument</h2>
+        <div class="row2"><label class="f">Titel<input name="titel" required placeholder="Unterweisung Ladungssicherung 2027"></label>
+          <label class="f">Kurzbeschreibung<input name="beschreibung" placeholder="Jährliche Pflichtunterweisung"><span class="hint">Optional, sieht der Fahrer in der Liste.</span></label></div>
+        ${fristFields({ frist: "", jaehrlich: false })}
+        <label class="drop" id="drop">${icon("upload")}<b>PDF auswählen</b><span class="small">oder hierher ziehen</span><input type="file" accept="application/pdf" id="pdf" hidden></label>
+      </section>
+      <section class="card" id="step2" hidden><h2>2. Unterschriftsstelle markieren</h2>
+        <p class="muted" style="margin:-4px 0 12px">Ziehe auf der Seite ein Rechteck dort auf, wo der Fahrer unterschreiben soll. Ein Vorschlag ist schon eingezeichnet.</p>
+        <div class="pages" id="pages"></div>
+      </section>
+      <section class="card" id="step3" hidden><h2>3. Empfänger</h2><div id="who"></div></section>
+      <div id="msg"></div>
+      <div class="actions" id="saveRow" hidden><button class="btn" id="save">${icon("send")}Belehrung verschicken</button><span class="muted small">Die Fahrer sehen sie sofort in der App unter „Unterschreiben“.</span></div>
+    </form>`;
+  let who = null;
+  const f = document.getElementById("bf"), input = document.getElementById("pdf"), drop = document.getElementById("drop");
+  drop.ondragover = e => { e.preventDefault(); drop.style.borderColor = "var(--blue)"; };
+  drop.ondragleave = () => drop.style.borderColor = "";
+  drop.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); };
+  input.onchange = () => input.files[0] && take(input.files[0]);
+
+  async function take(file) {
+    const msg = document.getElementById("msg");
+    msg.innerHTML = "";
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) return msg.innerHTML = `<div class="note err">Bitte eine PDF-Datei auswählen.</div>`;
+    if (file.size > 15 * 1024 * 1024) return msg.innerHTML = `<div class="note err">Die PDF ist größer als 15 MB. Bitte verkleinern.</div>`;
+    drop.innerHTML = `<b>${esc(file.name)}</b><span class="small">wird geöffnet …</span>`;
+    try {
+      await loadScript(PDFJS + "pdf.worker.min.js"); await loadScript(PDFJS + "pdf.min.js");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+      pdfBytes = new Uint8Array(await file.arrayBuffer());
+      const pdf = await pdfjsLib.getDocument({ data: pdfBytes.slice() }).promise;
+      if (!f.titel.value.trim()) f.titel.value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+      feld = { page: pdf.numPages - 1, x: .55, y: .82, w: .38, h: .08 };
+      const box = document.getElementById("pages"); box.innerHTML = "";
+      document.getElementById("step2").hidden = false;
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const pg = await pdf.getPage(p);
+        const vp = pg.getViewport({ scale: Math.min(2, 1100 / pg.getViewport({ scale: 1 }).width) });
+        const wrap = document.createElement("div"); wrap.className = "page"; wrap.dataset.p = p - 1;
+        const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+        wrap.appendChild(c); box.appendChild(wrap);
+        await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+        bindDraw(wrap);
+      }
+      drawField();
+      drop.innerHTML = `${icon("check")}<b>${esc(file.name)}</b><span class="small">${pdf.numPages} ${pdf.numPages === 1 ? "Seite" : "Seiten"} · andere Datei wählen</span>`;
+      drop.appendChild(input);
+      document.getElementById("step3").hidden = false; document.getElementById("saveRow").hidden = false;
+      if (!who) who = whoPicker(document.getElementById("who"), "alle");
+      document.querySelector(".page:last-child").scrollIntoView({ block: "nearest" });
+    } catch (err) {
+      console.error(err); pdfBytes = null;
+      drop.innerHTML = `${icon("upload")}<b>PDF auswählen</b><span class="small">Diese Datei ließ sich nicht öffnen. Ist sie passwortgeschützt?</span>`; drop.appendChild(input);
+    }
+  }
+  function drawField() {
+    document.querySelectorAll(".page .field").forEach(x => x.remove());
+    if (!feld) return;
+    const wrap = document.querySelector(`.page[data-p="${feld.page}"]`); if (!wrap) return;
+    const el = document.createElement("div"); el.className = "field"; el.textContent = "Unterschrift";
+    Object.assign(el.style, { left: feld.x * 100 + "%", top: feld.y * 100 + "%", width: feld.w * 100 + "%", height: feld.h * 100 + "%" });
+    wrap.appendChild(el);
+  }
+  function bindDraw(wrap) {
+    let start = null;
+    const rel = e => { const r = wrap.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+    wrap.onpointerdown = e => { start = rel(e); wrap.setPointerCapture(e.pointerId); };
+    wrap.onpointermove = e => {
+      if (!start) return; const p = rel(e);
+      feld = { page: +wrap.dataset.p, x: Math.min(start[0], p[0]), y: Math.min(start[1], p[1]), w: Math.abs(p[0] - start[0]), h: Math.abs(p[1] - start[1]) };
+      drawField();
+    };
+    wrap.onpointerup = e => {
+      if (!start) return; const p = rel(e); start = null;
+      // Nur geklickt statt gezogen: Feld in Standardgröße um den Klickpunkt
+      if (feld.w < .04 || feld.h < .015) feld = { page: +wrap.dataset.p, x: Math.min(.6, Math.max(0, p[0] - .19)), y: Math.min(.9, Math.max(0, p[1] - .04)), w: .38, h: .08 };
+      drawField();
+    };
+  }
+  f.onsubmit = e => {
+    e.preventDefault();
+    const msg = document.getElementById("msg");
+    if (!f.titel.value.trim()) return msg.innerHTML = `<div class="note err">Bitte einen Titel eingeben.</div>`;
+    if (!pdfBytes) return msg.innerHTML = `<div class="note err">Bitte zuerst eine PDF auswählen.</div>`;
+    if (!who.count()) return msg.innerHTML = `<div class="note err">Bitte mindestens einen Empfänger auswählen.</div>`;
+    run(document.getElementById("save"), { action: "addBelehrung", titel: f.titel.value.trim(), beschreibung: f.beschreibung.value.trim(), pdf: bytesToB64(pdfBytes), feld, ziel: who.get(), frist: f.frist.value, jaehrlich: f.jaehrlich.checked },
+      "Belehrung verschickt.", () => { page = "belehrungen"; render(); });
+  };
+}
+
+// ---------- Mitarbeiter ----------
+let filt = { q: "", standort: "", gruppe: "", status: "aktiv" };
+function vMitarbeiter(m) {
+  m.innerHTML = `<div class="head"><div><h1>Mitarbeiter</h1><p class="sub">${drivers().length} aktive Fahrer · ${D.users.filter(u => u.rolle === "Admin").length} Admins</p></div>
+      <div class="actions"><button class="btn sec" data-go="import">${icon("upload")}CSV importieren</button><button class="btn" data-go="person" data-id="neu">${icon("plus")}Neuer Mitarbeiter</button></div></div>
+    ${flashBox()}
+    <div class="tool">
+      <div class="search">${icon("search")}<input type="search" id="q" placeholder="Name oder Personalnummer suchen" value="${esc(filt.q)}"></div>
+      <select id="fs"><option value="">Alle Standorte</option>${standorte().map(s => `<option ${s === filt.standort ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+      <select id="fg"><option value="">Alle Gruppen</option>${gruppen().map(g => `<option ${g === filt.gruppe ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+      <select id="fa"><option value="aktiv" ${filt.status === "aktiv" ? "selected" : ""}>Aktiv</option><option value="gesperrt" ${filt.status === "gesperrt" ? "selected" : ""}>Gesperrt</option><option value="" ${filt.status === "" ? "selected" : ""}>Alle</option></select>
+    </div>
+    <div id="ul"></div>`;
+  const draw = () => {
+    const q = filt.q.toLowerCase();
+    const list = D.users.filter(u => (!q || (u.name + " " + u.userId).toLowerCase().includes(q))
+      && (!filt.standort || u.standort === filt.standort)
+      && (!filt.gruppe || u.gruppen.split(",").map(s => s.trim()).includes(filt.gruppe))
+      && (!filt.status || (filt.status === "aktiv") === u.aktiv))
+      .sort((a, b) => a.name.localeCompare(b.name, "de"));
+    document.getElementById("ul").innerHTML = list.length ? `<div class="scroll"><table class="table"><thead><tr><th>Name</th><th>Personalnr.</th><th>Standort</th><th>Gruppen</th><th>Rolle</th><th>Offen</th></tr></thead><tbody>
+      ${list.map(u => { const offen = D.belehrungen.filter(b => b.empfaenger.includes(u.userId) && !b.unterschriften.some(s => s.userId === u.userId)).length;
+        return `<tr class="click" data-go="person" data-id="${esc(u.userId)}">
+        <td class="t-title"><b>${esc(u.name)}</b>${u.aktiv ? "" : `<span class="chip gray">gesperrt</span>`}</td><td class="num">${esc(u.userId)}</td><td>${esc(u.standort)}</td>
+        <td>${u.gruppen ? u.gruppen.split(",").map(g => `<span class="chip">${esc(g.trim())}</span>`).join(" ") : `<span class="muted">–</span>`}</td>
+        <td>${u.rolle === "Admin" ? `<span class="chip amber">Admin</span>` : "Fahrer"}</td>
+        <td>${offen ? `<span class="chip red">${offen} Unterschr.</span>` : `<span class="muted">–</span>`}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="muted small">${list.length} von ${D.users.length} angezeigt</p>`
+      : `<div class="empty">Niemand passt zu diesen Filtern.</div>`;
+  };
+  draw();
+  document.getElementById("q").oninput = e => { filt.q = e.target.value; draw(); };
+  document.getElementById("fs").onchange = e => { filt.standort = e.target.value; draw(); };
+  document.getElementById("fg").onchange = e => { filt.gruppe = e.target.value; draw(); };
+  document.getElementById("fa").onchange = e => { filt.status = e.target.value; draw(); };
+}
+
+function vPerson(m) {
+  const neu = sel === "neu", u = neu ? { userId: "", name: "", standort: standorte()[0] || "", gruppen: "", rolle: "Fahrer", aktiv: true } : userById(sel);
+  if (!u) return go("mitarbeiter");
+  const isMe = u.userId === session.userId;
+  const offen = neu ? [] : D.belehrungen.filter(b => b.empfaenger.includes(u.userId));
+  m.innerHTML = `<button class="back" data-go="mitarbeiter">${icon("back")}Alle Mitarbeiter</button>
+    <div class="head"><h1>${neu ? "Neuer Mitarbeiter" : esc(u.name)}</h1></div>
+    <div class="grid2">
+      <form class="card form" id="pf" novalidate>
+        <div class="row2"><label class="f">Personalnummer<input name="userId" required value="${esc(u.userId)}" ${neu ? "" : "readonly"} style="text-transform:uppercase" placeholder="HG2051"></label>
+          <label class="f">Name<input name="name" required value="${esc(u.name)}" placeholder="Vor- und Nachname"></label></div>
+        <div class="row2"><label class="f">Standort<input name="standort" list="dl-st" value="${esc(u.standort)}" placeholder="Neuss-Holzheim"><span class="hint">Neuer Standort? Einfach eintippen.</span></label>
+          <label class="f">Rolle<select name="rolle" ${isMe ? "disabled" : ""}><option value="Fahrer">Fahrer</option><option value="Admin" ${u.rolle === "Admin" ? "selected" : ""}>Admin (Zugang zur Zentrale)</option></select></label></div>
+        <label class="f">Gruppen<input name="gruppen" value="${esc(u.gruppen)}" placeholder="Gefahrgut, Nahverkehr"><span class="hint">Mit Komma trennen. Über Gruppen verschickst du Infos und Belehrungen an mehrere auf einmal.</span></label>
+        ${gruppen().length ? `<div class="pick" id="gp">${gruppen().map(g => `<button type="button" data-g="${esc(g)}">+ ${esc(g)}</button>`).join("")}</div>` : ""}
+        ${neu ? `<label class="f">Start-PIN<input name="pin" inputmode="numeric" maxlength="6" value="${String(Math.floor(1000 + Math.random() * 9000))}"><span class="hint">4–6 Ziffern. Gib sie dem Fahrer persönlich.</span></label>`
+          : `<label class="cb"><input type="checkbox" name="aktiv" ${u.aktiv ? "checked" : ""} ${isMe ? "disabled" : ""}><span>Zugang aktiv <span class="muted small">– ausgeschaltet kann sich die Person nicht mehr anmelden, Unterschriften bleiben erhalten</span></span></label>`}
+        <datalist id="dl-st">${standorte().map(s => `<option value="${esc(s)}">`).join("")}</datalist>
+        <div id="msg">${flashBox()}</div>
+        <div class="actions"><button class="btn" id="save">${neu ? "Anlegen" : "Speichern"}</button>
+          ${neu || isMe ? "" : `<button type="button" class="btn danger right" id="del">${icon("trash")}Löschen</button>`}</div>
+      </form>
+      ${neu ? "" : `<div class="stack">
+        <form class="card form" id="pinf" novalidate><h2>PIN zurücksetzen</h2>
+          <label class="f">Neue PIN<input name="pin" inputmode="numeric" maxlength="6" value="${String(Math.floor(1000 + Math.random() * 9000))}"></label>
+          <div id="pmsg"></div><div class="actions"><button class="btn sec" id="psave">PIN setzen</button></div></form>
+        <section class="card"><h2>Belehrungen</h2>${offen.length ? offen.map(b => { const s = b.unterschriften.find(x => x.userId === u.userId);
+          return `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(b.titel)}</span>${s ? `<span class="chip green">${esc(s.datum)}</span>` : `<span class="chip red">offen</span>`}</div>`; }).join("") : `<p class="muted">Keine Belehrungen zugewiesen.</p>`}</section>
+      </div>`}
+    </div>`;
+  const f = document.getElementById("pf");
+  const gp = document.getElementById("gp");
+  if (gp) gp.onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return;
+    const have = f.gruppen.value.split(",").map(s => s.trim()).filter(Boolean);
+    if (!have.includes(b.dataset.g)) f.gruppen.value = [...have, b.dataset.g].join(", "); };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const msg = document.getElementById("msg");
+    if (!f.userId.value.trim() || !f.name.value.trim()) return msg.innerHTML = `<div class="note err">Bitte Personalnummer und Name eingeben.</div>`;
+    if (neu && !/^\d{4,6}$/.test(f.pin.value.trim())) return msg.innerHTML = `<div class="note err">Die PIN muss 4 bis 6 Ziffern haben.</div>`;
+    const p = { action: "saveUser", edit: !neu, userId: f.userId.value.trim().toUpperCase(), name: f.name.value.trim(), standort: f.standort.value.trim(),
+      gruppen: f.gruppen.value, rolle: isMe ? "Admin" : f.rolle.value, aktiv: neu || isMe ? true : f.aktiv.checked, pin: neu ? f.pin.value.trim() : undefined };
+    run(document.getElementById("save"), p, neu ? `${p.name} angelegt. Start-PIN: ${p.pin}` : "Gespeichert.", () => { sel = p.userId; render(); });
+  };
+  const del = document.getElementById("del");
+  if (del) del.onclick = () => { if (confirm(`${u.name} (${u.userId}) endgültig löschen? Tipp: „Zugang aktiv“ ausschalten sperrt nur und behält alles.`))
+    run(del, { action: "deleteUser", userId: u.userId }, "Mitarbeiter gelöscht.", () => { page = "mitarbeiter"; render(); }); };
+  const pf = document.getElementById("pinf");
+  if (pf) pf.onsubmit = e => {
+    e.preventDefault();
+    const pin = pf.pin.value.trim();
+    if (!/^\d{4,6}$/.test(pin)) return document.getElementById("pmsg").innerHTML = `<div class="note err">Die PIN muss 4 bis 6 Ziffern haben.</div>`;
+    const b = document.getElementById("psave"); b.disabled = true;
+    api({ action: "resetPin", userId: u.userId, pin }).then(r => {
+      b.disabled = false;
+      document.getElementById("pmsg").innerHTML = r.success ? `<div class="note ok">Neue PIN für ${esc(u.name)}: <b>${esc(pin)}</b></div>` : `<div class="note err">${esc(r.message)}</div>`;
+    }).catch(() => { b.disabled = false; document.getElementById("pmsg").innerHTML = `<div class="note err">Keine Verbindung.</div>`; });
+  };
+}
+
+// CSV aus Excel: Semikolon oder Tab getrennt, erste Zeile = Überschriften
+function parseCsv(text) {
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return [];
+  const sep = lines[0].includes("\t") ? "\t" : ";";
+  const split = l => { const out = []; let cur = "", q = false;
+    for (let i = 0; i < l.length; i++) { const c = l[i];
+      if (c === '"') { if (q && l[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (c === sep && !q) { out.push(cur); cur = ""; } else cur += c; }
+    out.push(cur); return out.map(s => s.trim()); };
+  const head = split(lines[0]).map(h => h.toLowerCase());
+  const col = names => head.findIndex(h => names.some(n => h.includes(n)));
+  const ix = { userId: col(["personal", "nr", "id"]), name: col(["name"]), standort: col(["standort", "ort"]), gruppen: col(["gruppe"]), pin: col(["pin"]) };
+  return lines.slice(1).map(split).map(c => Object.fromEntries(Object.entries(ix).map(([k, i]) => [k, i >= 0 ? (c[i] || "") : ""])));
+}
+// Selbsttest des Parsers
+console.assert(JSON.stringify(parseCsv('Personalnummer;Name;Standort;Gruppen;PIN\nHG1;"Müller, Jan";Leipzig;"Neu, ADR";0123')[0]) ===
+  JSON.stringify({ userId: "HG1", name: "Müller, Jan", standort: "Leipzig", gruppen: "Neu, ADR", pin: "0123" }), "parseCsv");
+
+function vImport(m) {
+  let rows = [];
+  m.innerHTML = `<button class="back" data-go="mitarbeiter">${icon("back")}Alle Mitarbeiter</button>
+    <div class="head"><div><h1>Mitarbeiter importieren</h1><p class="sub">Aus Excel als „CSV (Trennzeichen-getrennt)“ speichern und hier hochladen.</p></div></div>
+    <div class="grid2">
+      <section class="card form">
+        <label class="drop" id="drop">${icon("upload")}<b>CSV-Datei auswählen</b><span class="small">oder hierher ziehen</span><input type="file" accept=".csv,.txt,text/csv" id="csv" hidden></label>
+        <div id="prev"></div><div id="msg"></div>
+        <div class="actions" id="go" hidden><button class="btn" id="save">Importieren</button></div>
+      </section>
+      <section class="card"><h2>So muss die Datei aussehen</h2>
+        <p class="muted">Erste Zeile mit Überschriften, Spalten mit Semikolon getrennt. Die Reihenfolge ist egal.</p>
+        <pre style="background:var(--soft);padding:12px;border-radius:8px;overflow:auto;font-size:14px">Personalnummer;Name;Standort;Gruppen;PIN
+HG2051;Jan Müller;Leipzig;Gefahrgut, Neu;4821
+HG2052;Ayşe Yılmaz;Neuss-Holzheim;;7310</pre>
+        <p class="muted small">Alle werden als Fahrer angelegt. Personalnummern, die es schon gibt, werden übersprungen.</p>
+      </section>
+    </div>`;
+  const input = document.getElementById("csv"), drop = document.getElementById("drop");
+  drop.ondragover = e => e.preventDefault();
+  drop.ondrop = e => { e.preventDefault(); e.dataTransfer.files[0] && read(e.dataTransfer.files[0]); };
+  input.onchange = () => input.files[0] && read(input.files[0]);
+  async function read(file) {
+    let text = await file.text();
+    if (text.includes("�")) text = new TextDecoder("windows-1252").decode(await file.arrayBuffer());   // ältere Excel-Exporte
+    rows = parseCsv(text);
+    const have = new Set(D.users.map(u => u.userId));
+    const ok = r => /^[A-Za-z0-9-]{2,20}$/.test(r.userId) && r.name && /^\d{4,6}$/.test(r.pin);
+    const status = r => !ok(r) ? ["red", "unvollständig"] : have.has(r.userId.toUpperCase()) ? ["gray", "gibt es schon"] : ["green", "neu"];
+    const nNew = rows.filter(r => status(r)[1] === "neu").length;
+    document.getElementById("prev").innerHTML = rows.length ? `<p><b>${rows.length} Zeilen gelesen, ${nNew} werden neu angelegt.</b></p>
+      <div class="scroll" style="max-height:360px"><table class="table"><thead><tr><th>Personalnr.</th><th>Name</th><th>Standort</th><th>Gruppen</th><th></th></tr></thead><tbody>
+      ${rows.map(r => { const [c, t] = status(r); return `<tr><td>${esc(r.userId)}</td><td>${esc(r.name)}</td><td>${esc(r.standort)}</td><td>${esc(r.gruppen)}</td><td><span class="chip ${c}">${t}</span></td></tr>`; }).join("")}
+      </tbody></table></div>` : `<div class="note err">In der Datei wurden keine Zeilen gefunden.</div>`;
+    document.getElementById("go").hidden = !nNew;
+  }
+  document.getElementById("save").onclick = e => run(e.currentTarget, { action: "importUsers", rows }, "", r => {
+    flash = `${r.added} Mitarbeiter importiert.` + (r.skipped.length ? ` ${r.skipped.length} übersprungen.` : "");
+    page = "mitarbeiter"; filt = { q: "", standort: "", gruppe: "", status: "aktiv" }; render();
+  });
+}
+
+// ---------- Ideen ----------
+function vIdeen(m) {
+  m.innerHTML = `<div class="head"><div><h1>Ideen</h1><p class="sub">Alle Ideen gehen zusätzlich per Mail an servicedesk@stahlspedition.de.</p></div></div>
+    ${flashBox()}
+    ${D.ideen.length ? `<div class="ideas">${D.ideen.map(i => `<article class="card idea">
+      <div><b style="font-size:18px">${esc(i.betreff)}</b> <span class="chip ${IDEA_CHIP[i.status]}">${esc(i.status)}</span><p>${esc(i.nachricht)}</p></div>
+      <div class="muted small" style="text-align:right">${esc(i.name)}<br>${esc(i.userId)}<br>${esc(i.datum)}${i.foto ? `<br><a href="${esc(i.foto)}" target="_blank" rel="noopener">Foto ansehen</a>` : ""}</div>
+      <form class="idea-reply" data-idee="${esc(i.id)}" novalidate>
+        <select name="status" aria-label="Status">${Object.keys(IDEA_CHIP).map(st => `<option ${st === i.status ? "selected" : ""}>${st}</option>`).join("")}</select>
+        <input name="antwort" maxlength="2000" value="${esc(i.antwort)}" placeholder="Antwort an ${esc(i.name.split(" ")[0])} (sieht der Fahrer in der App)" aria-label="Antwort">
+        <button class="btn sec">Speichern</button>
+      </form>
+    </article>`).join("")}</div>` : `<div class="empty">Noch keine Ideen eingegangen.</div>`}`;
+  m.querySelectorAll("[data-idee]").forEach(f => f.onsubmit = e => {
+    e.preventDefault();
+    run(f.querySelector("button"), { action: "updateIdee", id: f.dataset.idee, status: f.status.value, antwort: f.antwort.value.trim() }, "Gespeichert. Der Fahrer sieht Status und Antwort in der App.");
+  });
+}
+const IDEA_CHIP = { "Neu": "", "Wird geprüft": "amber", "Umgesetzt": "green", "Nicht umsetzbar": "gray" };
+
+// ---------- Einstellungen ----------
+function vEinstellungen(m) {
+  m.innerHTML = `<div class="head"><div><h1>Einstellungen</h1><p class="sub">Nur für die Zentrale sichtbar.</p></div></div>
+    <form class="card form" id="sf" novalidate style="max-width:820px">
+      <h2>Datenschutzhinweis</h2>
+      <p class="muted" style="margin:-6px 0 0">Fahrer finden ihn ganz unten unter „Mein Profil“ → „Datenschutz“. Bitte vor dem Start mit dem Datenschutzbeauftragten abstimmen.</p>
+      <label class="f">Text<textarea name="ds" style="min-height:420px">${esc(D.datenschutz)}</textarea></label>
+      <div id="msg">${flashBox()}</div>
+      <div class="actions"><button class="btn" id="save">Speichern</button></div>
+    </form>`;
+  const f = document.getElementById("sf");
+  f.onsubmit = e => { e.preventDefault(); run(document.getElementById("save"), { action: "saveSettings", datenschutz: f.ds.value }, "Gespeichert."); };
+}
+
+// Frist + jährlich, für Anlegen und Bearbeiten
+function fristFields(b) {
+  return `<div class="row2">
+    <label class="f">Frist<input type="date" name="frist" value="${esc(b.frist)}"><span class="hint">Optional. Danach wird es als überfällig markiert.</span></label>
+    <label class="cb" style="align-self:center"><input type="checkbox" name="jaehrlich" ${b.jaehrlich ? "checked" : ""}><span><b>Jährlich wiederholen</b><br><span class="muted small">Unterschriften gelten 12 Monate, danach ist sie automatisch wieder fällig.</span></span></label>
+  </div>`;
+}
+
+// Nachweisliste für Excel (Semikolon, UTF-8 mit BOM, damit Umlaute stimmen)
+function exportCsv(b) {
+  const sig = Object.fromEntries(validSigs(b).map(s => [s.userId, s]));
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["Belehrung", "Personalnummer", "Name", "Standort", "Status", "Unterschrieben am", "Gültig bis", "Fingerabdruck Dokument (SHA-256)"]];
+  b.empfaenger.forEach(id => { const u = userById(id) || { name: id, standort: "" }, s = sig[id];
+    rows.push([b.titel, id, u.name, u.standort, s ? "unterschrieben" : "offen", s ? s.datum : "", s ? s.gueltigBis : "", s ? s.hash : ""]); });
+  const blob = new Blob(["\uFEFF" + rows.map(r => r.map(q).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `Nachweis ${b.titel.replace(/[\\/:*?"<>|]/g, "")} ${new Date().toLocaleDateString("de-DE")}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+if (session?.token) load(); else renderLogin();
+}
+</script>
+</body>
+</html>
