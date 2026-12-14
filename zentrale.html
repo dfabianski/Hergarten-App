@@ -123,7 +123,8 @@ label.f { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var
 .who-col { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--soft); }
 .who-col h3 { font-size: 14px; margin: 0 0 8px; color: var(--ink2); font-weight: 600; }
 .who-col .list { display: grid; gap: 6px; max-height: 240px; overflow: auto; }
-.who-col input[type=search] { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid #ccd5dc; border-radius: 8px; margin-bottom: 8px; }
+.who-col input[type=search] { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid #ccd5dc; border-radius: 8px; margin-bottom: 8px; background: #fff; color: var(--ink); }
+html { color-scheme: light; }
 .who-sum { margin-top: 12px; font-weight: 600; color: var(--blue); }
 .who-sum.zero { color: var(--red); }
 
@@ -151,8 +152,6 @@ label.f { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var
 .idea-reply select, .idea-reply input { min-height: 44px; padding: 8px 12px; border: 1px solid #ccd5dc; border-radius: 10px; background: #fff; font-size: 15px; }
 .idea-reply input { flex: 1 1 260px; }
 .side .me button + button { margin-left: 2px; }
-.me-link { display: inline-block; margin-top: 8px; color: #fff; opacity: .8; font-size: 14px; }
-.me-link:hover { opacity: 1; }
 @media print {
   .side, .noprint, .back, #bf, [data-filter], .tool { display: none !important; }
   .app { display: block; background: none; } main { padding: 0; max-width: none; }
@@ -373,7 +372,7 @@ function render() {
     <aside class="side">
       <div class="brand">${logo}<div><b>Zentrale</b><span>Hergarten Gruppe</span></div></div>
       ${navs.map(([id, ic, label, n]) => `<button class="nav" data-go="${id}" ${cur === id ? 'aria-current="page"' : ""}>${icon(ic)}<span>${label}</span>${n ? `<span class="n" title="Offene Unterschriften">${n}</span>` : ""}</button>`).join("")}
-      <div class="me"><b>${esc(session.name)}</b>${esc(session.userId)}<br><button data-act="logout">Abmelden</button> · <button data-go="einstellungen">Einstellungen</button><br><a class="me-link" href="index.html#fahrer">Fahrer-Ansicht ansehen</a></div>
+      <div class="me"><b>${esc(session.name)}</b>${esc(session.userId)}<br><button data-act="logout">Abmelden</button> · <button data-go="einstellungen">Einstellungen</button></div>
     </aside>
     <main id="main"></main></div>`;
   const m = document.getElementById("main");
