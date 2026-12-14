@@ -44,7 +44,7 @@ svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width:
 .side .me { margin-top: auto; padding: 12px; border-top: 1px solid rgba(255,255,255,.18); font-size: 14px; }
 .side .me b { display: block; font-weight: 600; }
 .side .me button { background: none; border: 0; color: #fff; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0 0; font-size: 14px; }
-main { padding: 28px 32px 64px; max-width: 1180px; width: 100%; }
+main { padding: 28px 32px 64px; max-width: 1320px; width: 100%; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 h1 { font-size: 30px; font-weight: 700; margin: 0; letter-spacing: -.01em; line-height: 1.1; }
 .sub { color: var(--ink2); margin: 4px 0 0; }
@@ -125,6 +125,10 @@ label.f { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var
 .who-col .list { display: grid; gap: 6px; max-height: 240px; overflow: auto; }
 .who-col input[type=search] { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid #ccd5dc; border-radius: 8px; margin-bottom: 8px; background: #fff; color: var(--ink); }
 html { color-scheme: light; }
+/* Große Bildschirme: alles proportional vergrößern statt leere Fläche */
+@media (min-width: 1500px) { body { zoom: 1.12; } }
+@media (min-width: 1750px) { body { zoom: 1.25; } }
+@media (min-width: 2200px) { body { zoom: 1.45; } }
 .who-sum { margin-top: 12px; font-weight: 600; color: var(--blue); }
 .who-sum.zero { color: var(--red); }
 
