@@ -56,8 +56,7 @@ h2 { font-size: 19px; font-weight: 700; margin: 26px 0 10px; }
 .foot { color: var(--ink2); font-size: 14px; margin: 8px 4px 0; }
 
 /* Kacheln */
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-@media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-height: 132px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; box-shadow: 0 1px 2px rgba(20,32,43,.05); transition: transform .12s ease-out; }
 .tile:active { transform: scale(.97); }
 .tile svg { font-size: 30px; color: var(--blue); }
@@ -67,6 +66,12 @@ h2 { font-size: 19px; font-weight: 700; margin: 26px 0 10px; }
 .tile .ok { color: var(--green); font-weight: 600; }
 .tile.hot { background: var(--red); border-color: var(--red); color: #fff; }
 .tile.hot svg, .tile.hot span { color: #fff; }
+@media (max-width: 699px) {
+  .tiles { grid-template-columns: 1fr; gap: 10px; }
+  .tile { min-height: 76px; flex-direction: row; align-items: center; gap: 14px; padding: 14px 18px; }
+  .tile b { margin-top: 0; flex: 1; }
+  .tile span { text-align: right; }
+}
 
 /* Karten */
 .list { display: grid; gap: 10px; }
@@ -133,11 +138,6 @@ article.read h1 { font-size: 26px; margin: 10px 0 12px; }
 article.read .meta { color: var(--ink2); font-size: 15px; }
 article.read p { white-space: pre-line; margin: 0; font-size: 18px; line-height: 1.5; }
 
-/* Profil */
-.kv { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; }
-.kv + .kv { border-top: 1px solid var(--line); }
-.kv span { color: var(--ink2); }
-.kv b { font-weight: 600; text-align: right; }
 
 /* Dokument & Unterschrift */
 .doc { margin-top: 16px; display: grid; gap: 12px; }
@@ -339,7 +339,7 @@ const fmtFrist = f => f ? f.split("-").reverse().join(".") : "";
 const ueberfaellig = b => b.frist && !b.unterschrieben && b.frist < new Date().toLocaleDateString("sv");
 function belSub(b) {
   if (ueberfaellig(b)) return `<span class="must">Überfällig – Frist war <span data-no-tr>${esc(fmtFrist(b.frist))}</span></span>`;
-  const bits = [b.abgelaufen ? "Jährliche Unterweisung – wieder fällig" : "Belehrung · bitte unterschreiben"];
+  const bits = [b.abgelaufen ? "Jährliche Unterweisung – wieder fällig" : "Unterweisung · bitte unterschreiben"];
   if (b.frist) bits.push(`bis <span data-no-tr>${esc(fmtFrist(b.frist))}</span>`);
   return bits.join(" · ");
 }
@@ -348,7 +348,7 @@ function belSub(b) {
 function shell(inner, { back = false, hello = "" } = {}) {
   const u = session.user;
   const badges = { unterschreiben: offeneBelehrungen().length, infos: offeneInfos().length };
-  const tabs = [["heute", "home", "Start"], ["infos", "news", "Infos"], ["unterschreiben", "sign", "Unterschreiben"], ["ideen", "bulb", "Ideen"]];
+  const tabs = [["heute", "home", "Start"], ["infos", "news", "Infos"], ["ideen", "bulb", "Ideen"], ["unterschreiben", "sign", "Unterweisungen"]];
   return `
     <header class="top"><div class="wrap">
       <div class="bar">${back
@@ -390,18 +390,18 @@ function viewHeute() {
   ];
   return `
     <div class="tiles">
-      <button class="tile ${ob ? "hot" : ""}" data-tab="unterschreiben">${icon("sign")}<b>Unterschreiben</b>
-        <span class="${ob ? "" : "ok"}">${ob ? `<span data-no-tr>${ob}</span> offen` : "Alles erledigt"}</span></button>
       <button class="tile" data-tab="infos">${icon("news")}<b>Infos</b>
         <span class="${oi ? "must" : ""}">${oi ? `<span data-no-tr>${oi}</span> wichtig` : `<span data-no-tr>${data.news.length}</span> Mitteilungen`}</span></button>
-      <button class="tile" data-tab="ideen">${icon("bulb")}<b>Ideen</b><span>An den Service Desk</span></button>
-      <button class="tile" data-tab="profil">${icon("user")}<b>Mein Profil</b><span data-no-tr>${esc(session.user.userId)}</span></button>
+      <button class="tile" data-tab="ideen">${icon("bulb")}<b>Ideen einreichen</b></button>
+      <button class="tile ${ob ? "hot" : ""}" data-tab="unterschreiben">${icon("sign")}<b>Unterweisungen</b>
+        <span class="${ob ? "" : "ok"}">${ob ? `<span data-no-tr>${ob}</span> offen` : "Alles erledigt"}</span></button>
     </div>
     ${reminders.length ? `<div class="note err" role="alert" style="margin-top:16px">${icon("alert")}<span>Erinnerung der Zentrale: Bitte unterschreibe <b>${reminders.map(b => esc(b.titel)).join(", ")}</b>.</span></div>` : ""}
     ${todo.length ? `<h2>Zu erledigen</h2><div class="list">${todo.join("")}</div>` : ""}
     <h2>Neueste Infos</h2>
     <div class="list">${data.news.length ? data.news.slice(0, 3).map(newsRow).join("")
-      : `<div class="empty">Noch keine Infos von der Zentrale.</div>`}</div>`;
+      : `<div class="empty">Noch keine Infos von der Zentrale.</div>`}</div>
+    <p style="text-align:center;margin:40px 0 0"><button class="fine" data-act="privacy">Datenschutz</button></p>`;
 }
 
 function viewInfos() {
@@ -414,14 +414,14 @@ function viewInfos() {
 }
 
 function viewUnterschreiben() {
-  if (!loaded) return `<h1>Unterschreiben</h1>${loadingRows}`;
+  if (!loaded) return `<h1>Unterweisungen</h1>${loadingRows}`;
   const open = offeneBelehrungen(), done = data.belehrungen.filter(b => b.unterschrieben);
-  return `<h1>Unterschreiben</h1><p class="sub">Belehrungen und Unterweisungen</p>
+  return `<h1>Unterweisungen</h1><p class="sub">Lesen und unterschreiben</p>
     <h2>Offen</h2>
     <div class="list">${open.length ? open.map(b => `<button class="row" data-bel="${esc(b.id)}">
       <span class="ic red">${icon("sign")}</span>
       <span class="txt"><b>${esc(b.titel)}</b><span>${belSub(b)}</span>${b.beschreibung ? `<span class="clamp">${esc(b.beschreibung)}</span>` : ""}</span>${icon("chev", "i chev")}</button>`).join("")
-      : `<div class="empty"><span class="ic green">${icon("check")}</span><span>Alle Belehrungen sind unterschrieben.</span></div>`}</div>
+      : `<div class="empty"><span class="ic green">${icon("check")}</span><span>Alle Unterweisungen sind unterschrieben.</span></div>`}</div>
     ${done.length ? `<h2>Unterschrieben</h2><div class="list">${done.map(b => `<div class="row">
       <span class="ic green">${icon("check")}</span>
       <span class="txt"><b>${esc(b.titel)}</b><span>Unterschrieben am <span data-no-tr>${esc(b.unterschrieben)}</span></span>${b.gueltigBis ? `<span>Gültig bis <span data-no-tr>${esc(b.gueltigBis)}</span>, dann wieder fällig</span>` : ""}</span></div>`).join("")}</div>` : ""}`;
@@ -429,7 +429,7 @@ function viewUnterschreiben() {
 
 let draft = { betreff: "", nachricht: "", foto: null, sent: false, error: "" };
 function viewIdeen() {
-  return `<h1>Ideen</h1><p class="sub">Verbesserungsvorschläge und Feedback – gehen direkt an den Service Desk.</p>
+  return `<h1>Ideen einreichen</h1><p class="sub">Verbesserungsvorschläge und Feedback – gehen direkt an den Service Desk.</p>
     ${draft.sent ? `<div class="note ok" role="status">${icon("check")}<span>Danke! Deine Idee ist beim Service Desk angekommen.</span></div>` : ""}
     <form id="meldForm" novalidate>
       <h2>Neue Idee</h2>
@@ -453,20 +453,6 @@ function viewIdeen() {
         ${m.antwort ? `<span class="answer"><b>Antwort der Zentrale</b>${esc(m.antwort)}</span>` : ""}</span>
       <span class="chip ${{ "Umgesetzt": "green", "Nicht umsetzbar": "gray", "Wird geprüft": "amber" }[m.status] || ""}">${esc(m.status === "Neu" ? "Angekommen" : m.status)}</span></div>`).join("")
       : `<div class="empty">Du hast noch keine Idee geschickt.</div>`}</div>`;
-}
-
-function viewProfil() {
-  const u = session.user;
-  return `<h1>Mein Profil</h1>
-    <div class="box" style="margin-top:16px">
-      <div class="kv"><span>Name</span><b data-no-tr>${esc(u.name)}</b></div>
-      <div class="kv"><span>Personalnummer</span><b data-no-tr>${esc(u.userId)}</b></div>
-      <div class="kv"><span>Standort</span><b data-no-tr>${esc(u.standort)}</b></div>
-      <div class="kv"><span>Sprache</span><b>Wie auf diesem Gerät</b></div>
-    </div>
-    <p class="foot">Stimmt etwas nicht? Melde dich bei der Disposition.</p>
-    <button class="btn red" data-act="logout">Abmelden</button>
-    <p style="text-align:center;margin:40px 0 0"><button class="fine" data-act="privacy">Datenschutz</button></p>`;
 }
 
 function viewDatenschutz() {
@@ -493,7 +479,7 @@ function viewNews(id) {
 let doc = null;   // {id, titel, feld, bytes, sig}
 function viewBelehrung(id) {
   const b = data.belehrungen.find(x => x.id === id);
-  if (!b) return `<p class="sub">Diese Belehrung gibt es nicht mehr.</p>`;
+  if (!b) return `<p class="sub">Diese Unterweisung gibt es nicht mehr.</p>`;
   return `<h1 style="font-size:28px">${esc(b.titel)}</h1>
     ${b.beschreibung ? `<p class="sub">${esc(b.beschreibung)}</p>` : ""}
     <div class="doc" id="doc">${loadingRows}</div>
@@ -563,7 +549,7 @@ function openSignSheet() {
     <header><button class="textbtn" data-x>Abbrechen</button><b>Unterschrift</b><button class="textbtn" data-clear>Löschen</button></header>
     <div class="pad"><canvas></canvas><div class="line"></div><div class="hint">Mit dem Finger unterschreiben</div></div>
     <div class="box" style="margin-top:12px"><label class="check"><input type="checkbox" data-ok>
-      <span>Ich habe die Belehrung gelesen und verstanden.</span></label></div>
+      <span>Ich habe die Unterweisung gelesen und verstanden.</span></label></div>
     <div data-err></div>
     <button class="btn" data-done>Unterschrift abgeben</button></div>`;
   document.body.appendChild(sheet);
@@ -589,7 +575,7 @@ function openSignSheet() {
   sheet.querySelector("[data-clear]").onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); empty = true; };
   sheet.querySelector("[data-done]").onclick = async e => {
     if (empty) return err("Bitte zuerst im Feld unterschreiben.");
-    if (!sheet.querySelector("[data-ok]").checked) return err("Bitte bestätige, dass du die Belehrung gelesen hast.");
+    if (!sheet.querySelector("[data-ok]").checked) return err("Bitte bestätige, dass du die Unterweisung gelesen hast.");
     const btn = e.currentTarget; btn.disabled = true; btn.textContent = T("Wird gespeichert …");
     try {
       await submitSignature(cv.toDataURL("image/png"));
@@ -622,10 +608,10 @@ async function submitSignature(pngDataUrl) {
   const line = (t, f = font, size = 11) => { pr.drawText(t, { x: 56, y, size, font: f, color: rgb(.1, .1, .12) }); y -= size * 1.9; };
   line("Unterschriftsprotokoll", bold, 18); y -= 8;
   line("Dokument: " + doc.titel);
-  line("Belehrungs-ID: " + doc.id);
+  line("Unterweisungs-ID: " + doc.id);
   line("Unterschrieben von: " + session.user.name + " (Personalnummer " + session.user.userId + ")");
   line("Zeitpunkt: " + new Date().toLocaleString("de-DE", { dateStyle: "long", timeStyle: "medium" }));
-  line("Bestätigung: Ich habe die Belehrung gelesen und verstanden.");
+  line("Bestätigung: Ich habe die Unterweisung gelesen und verstanden.");
   y -= 8; line("Fingerabdruck des Originaldokuments (SHA-256):", bold);
   line(doc.hash.slice(0, 32), font, 10); line(doc.hash.slice(32), font, 10);
   y -= 8;
@@ -658,7 +644,7 @@ function render() {
     app.innerHTML = shell(inner, { back: view.type !== "done" });
     if (view.type === "bel") openDoc(view.id);
   } else {
-    const inner = { heute: viewHeute, infos: viewInfos, unterschreiben: viewUnterschreiben, ideen: viewIdeen, profil: viewProfil }[tab]();
+    const inner = { heute: viewHeute, infos: viewInfos, unterschreiben: viewUnterschreiben, ideen: viewIdeen }[tab]();
     const first = session.user.name.split(" ")[0];
     const hello = tab === "heute" ? `<div class="hello"><small>${esc(dateLine())}</small><h1>Hallo <span data-no-tr>${esc(first)}</span></h1></div>` : "";
     app.innerHTML = shell(inner, { hello });
