@@ -164,6 +164,8 @@ article.read p { white-space: pre-line; margin: 0; font-size: 18px; line-height:
 .star.on { color: #e3a008; }
 .stars-legend { display: flex; justify-content: space-between; color: var(--ink2); font-size: 15px; margin-bottom: 8px; }
 .stars-txt { color: #e3a008; letter-spacing: 2px; }
+.refresh { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: -6px 0 10px; color: var(--ink2); font-size: 15px; }
+.refresh .textbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 16px; }
 .choices { display: grid; gap: 10px; margin: 18px 0 4px; }
 .choice { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 12px 16px; border: 2px solid var(--line); border-radius: var(--r); background: #fff; font-size: 18px; font-weight: 600; cursor: pointer; }
 .choice:has(input:checked) { border-color: var(--blue); background: #f1f7fb; }
@@ -205,6 +207,7 @@ article.read p { white-space: pre-line; margin: 0; font-size: 18px; line-height:
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
   <symbol id="i-poll" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
   <symbol id="i-zoomin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8v6M8 11h6"/></symbol>
   <symbol id="i-zoomout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 11h6"/></symbol>
@@ -338,11 +341,12 @@ function bumpIdle() {
 
 // Offline: letzten Stand anzeigen statt Fehlermeldung. Gespeichert nur für den angemeldeten Fahrer.
 let offlineSince = "";
+let loadedAt = null;
 async function load() {
   try {
     const res = await api({ action: "driverData" });
     if (res.success) {
-      data = res; loaded = true; offlineSince = "";
+      data = res; loaded = true; offlineSince = ""; loadedAt = new Date();
       try { localStorage.setItem("hg_cache", JSON.stringify({ userId: session.user.userId, at: Date.now(), data: res })); } catch (e) {}
       render();
     }
@@ -429,6 +433,8 @@ function viewHeute() {
       <span class="txt"><b>${esc(u.frage)}</b><span>${UMF_TYP[u.typ]} · bitte mitmachen</span></span>${icon("chev", "i chev")}</button>`)
   ];
   return `
+    <div class="refresh"><span>${loadedAt ? `Stand <span data-no-tr>${loadedAt.toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" })}</span>` : ""}</span>
+      <button class="textbtn" data-act="refresh">${icon("refresh")}<span>Aktualisieren</span></button></div>
     <div class="tiles">
       <button class="tile" data-tab="infos">${icon("news")}<b>Infos</b>
         <span class="${oi || ou ? "must" : ""}">${oi ? `<span data-no-tr>${oi}</span> wichtig` : ou ? `<span data-no-tr>${ou}</span> ${ou === 1 ? "Umfrage" : "Umfragen"}` : `<span data-no-tr>${data.news.length}</span> Mitteilungen`}</span></button>
@@ -791,6 +797,7 @@ app.addEventListener("click", async e => {
   const act = t.dataset.act;
   if (act === "back" || act === "home") { if (act === "home") tab = offeneBelehrungen().length ? "unterschreiben" : "heute"; view = null; doc = null; return render(); }
   if (act === "logout") return logout();
+  if (act === "refresh") { t.disabled = true; t.lastElementChild.textContent = T("Wird geladen …"); return load().finally(render); }
   if (act === "privacy") { view = { type: "privacy" }; return render(); }
   if (act === "sign" && doc) return doc.readToEnd ? openSignSheet() : document.getElementById("docend")?.scrollIntoView({ behavior: "smooth", block: "end" });
   if (act === "zoom" && doc) return openZoom(+t.dataset.p);
